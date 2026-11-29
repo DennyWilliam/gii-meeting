@@ -198,6 +198,8 @@ textarea{resize:none;}
 .fin-cmpwrap{overflow:auto;max-height:58vh;}
 .fin-cmpt .fin-cA{font-weight:600;color:#111827;}
 .fin-md-w{width:min(860px,100%);}
+.fin-sech{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:#111827;margin:6px 2px 10px;}
+.fin-sech span:first-child{border-left:4px solid #6D4FD8;padding-left:9px;}
 .fin-cnt{font-size:11px;font-weight:400;color:#9ca3af;}
 .fin-ea td{color:#4b5563;font-size:12px;padding-top:7px;padding-bottom:7px;}
 .fin-nsub td{font-size:11px;font-weight:600;letter-spacing:.5px;color:#9ca3af;padding:14px 4px 6px!important;border-top:none;}
@@ -2231,7 +2233,7 @@ function finS(v){if(v==null)return"–";if(S.fin.full)return fmtN(v);const a=Mat
   const s=a>=1e9?(a/1e9).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" M":(a/1e6).toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})+" jt";return(v<0?"−":"")+s;}
 function finTd(v,cls,full){return el("td",{className:"r"+(v<0?" fin-neg":"")+(cls?" "+cls:""),title:v==null||full?"":"Rp "+fmtN(v)},full?(v==null?"–":fmtN(v)):finS(v));}
 function finPc(n,d,cls){const t=d>0?finPct(n,d):"–";return el("td",{className:"r fin-pc"+(n<0&&d>0?" fin-neg":"")+(cls?" "+cls:"")},t);}
-function finDelta(cur,prev){if(prev==null||!prev)return null;const d=(cur-prev)/Math.abs(prev)*100;return(d>=0?"▲ ":"▼ ")+Math.abs(d).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";}
+function finDelta(cur,prev){if(prev==null||!prev)return null;if(cur===prev)return"= sama";const d=(cur-prev)/Math.abs(prev)*100;return(d>=0?"▲ ":"▼ ")+Math.abs(d).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";}
 function ensureChart(cb){if(window.Chart){cb();return;}const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js";sc.onload=cb;document.head.appendChild(sc);}
 function buildFinPL(ct){
   const YR=S.fin.mode==="year";
@@ -2363,20 +2365,37 @@ function buildFinNer(ct){
   const lm=ms[ms.length-1],N=S.fin.months[lm].data.ner;
   const prevM=finMonthsWith("ner").filter(m=>m<lm).pop(),PN=prevM?S.fin.months[prevM].data.ner:null;
   const pl=prevM?" vs "+MONTHS_ID[+prevM.slice(5)-1].slice(0,3):"";
-  const get=(n,g,name)=>(n?.[g]||[]).find(x=>x[0].toLowerCase()===name)?.[1];
-  const k=el("div",{className:"fin-k"});
-  finKCard(k,"#6D4FD8","🏦 Total aset · "+finShort(lm),N.ta,[PN&&finDelta(N.ta,PN.ta)+pl]);
-  [["Kas","kas","#10B981","a"],["Stok","stok","#F59E0B","a"],["Hutang lancar","hutang lancar","#9CA3AF","p"]].forEach(([l,key,c,g])=>{const v=get(N,g,key);if(v==null)return;const pv=get(PN,g,key);finKCard(k,c,l,v,[pv!=null&&finDelta(v,pv)+pl,finPct(v,N.ta)+" dari aset"]);});
-  ct.appendChild(k);
-  // komposisi aset
+  // jumlahkan akun yang namanya cocok (contoh: semua "Laba ...", semua "Investasi ...")
+  const sumRe=(n,g,re)=>{const r=(n?.[g]||[]).filter(x=>re.test(x[0].trim()));return r.length?r.reduce((a,x)=>a+x[1],0):null;};
   const bad=ms.filter(m=>{const n=S.fin.months[m].data.ner;return Math.abs(n.ta-n.tp)>10;});
-  const cc=el("div",{className:"fin-card"});
-  cc.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Komposisi aset · "+finLbl(lm)),el("span",{className:bad.length?"fin-badge-w":"fin-badge-ok"},bad.length?"⚠ Aktiva ≠ Pasiva: "+bad.map(finShort).join(", "):"✓ Aktiva = Pasiva di semua bulan")]));
-  const pos=N.a.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const tot=pos.reduce((a,x)=>a+x[1],0);
-  let parts=pos.filter(x=>x[1]/tot>=0.03);const rest=pos.filter(x=>x[1]/tot<0.03);if(rest.length)parts.push([rest.map(x=>x[0]).join(" + "),rest.reduce((a,x)=>a+x[1],0)]);
-  const bar=el("div",{className:"fin-cbar"});const lg=el("div",{className:"fin-clg"});
-  parts.forEach(([n,v],i)=>{const c=FIN_ASCOL[i%FIN_ASCOL.length];bar.appendChild(el("span",{style:{width:(v/tot*100)+"%",background:c},title:n+": Rp "+fmtN(v)}));lg.appendChild(el("span",{},[el("i",{style:{background:c}}),n+" "+(v/tot*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"]));});
-  cc.append(bar,lg);ct.appendChild(cc);
+  const secHead=(title,badge)=>el("div",{className:"fin-sech"},[el("span",{},title),badge||null]);
+  const cards=(defs,g,tot,ptot)=>{const k=el("div",{className:"fin-k"});
+    finKCard(k,"#6D4FD8","Total "+(g==="a"?"aktiva":"pasiva")+" · "+finShort(lm),tot,[PN&&finDelta(tot,ptot)+pl]);
+    defs.forEach(([l,re,c])=>{const v=sumRe(N,g,re);if(v==null)return;const pv=sumRe(PN,g,re);finKCard(k,c,l,v,[pv!=null&&finDelta(v,pv)+pl,finPct(v,tot)+" dari total"]);});
+    return k;};
+  // komposisi: bagian positif jadi bar, akun negatif (pengurang) ditulis di bawah
+  const comp=(title,g,groups)=>{
+    const cc=el("div",{className:"fin-card"});cc.appendChild(el("div",{className:"fin-ch"},[el("b",{},title+" · "+finLbl(lm))]));
+    const rows=N[g].map(x=>[x[0],x[1]]);const used=new Set();const parts=[];
+    groups.forEach(([l,re])=>{const r=rows.filter(x=>re.test(x[0].trim())&&x[1]>0);if(!r.length)return;r.forEach(x=>used.add(x[0]));parts.push([l,r.reduce((a,x)=>a+x[1],0)]);});
+    rows.filter(x=>!used.has(x[0])&&x[1]>0).forEach(x=>parts.push([x[0],x[1]]));
+    parts.sort((a,b)=>b[1]-a[1]);
+    const pos=parts.reduce((a,x)=>a+x[1],0);
+    let show=parts.filter(x=>x[1]/pos>=0.03);const rest=parts.filter(x=>x[1]/pos<0.03);if(rest.length)show.push([rest.map(x=>x[0]).join(" + "),rest.reduce((a,x)=>a+x[1],0)]);
+    const bar=el("div",{className:"fin-cbar"}),lg=el("div",{className:"fin-clg"});
+    const NCOL=[[/^kas$/i,"#10B981"],[/^stok$/i,"#F59E0B"],[/^investasi/i,"#2563EB"],[/^piutang/i,"#8B5CF6"],[/^bayar/i,"#EC4899"],[/^modal/i,"#0EA5E9"],[/^hasil investasi/i,"#2563EB"],[/^laba/i,"#10B981"],[/^hutang/i,"#9CA3AF"]];
+    show.forEach(([n,v],i)=>{const c=(NCOL.find(([re])=>re.test(n))||[0,["#CBD5E1","#A78BFA","#F472B6","#94A3B8"][i%4]])[1];bar.appendChild(el("span",{style:{width:(v/pos*100)+"%",background:c},title:n+": Rp "+fmtN(v)}));lg.appendChild(el("span",{title:"Rp "+fmtN(v)},[el("i",{style:{background:c}}),n+" "+(v/pos*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"]));});
+    cc.append(bar,lg);
+    const neg=rows.filter(x=>x[1]<0);
+    if(neg.length)cc.appendChild(el("div",{className:"fin-note"},"Pengurang (tidak masuk bar): "+neg.map(x=>x[0]+" −"+fmtN(-x[1])).join(" · ")+". Persentase dihitung dari jumlah bagian positif."));
+    return cc;};
+  const okBadge=el("span",{className:bad.length?"fin-badge-w":"fin-badge-ok"},bad.length?"⚠ Aktiva ≠ Pasiva: "+bad.map(finShort).join(", "):"✓ Aktiva = Pasiva di semua bulan");
+  ct.appendChild(secHead("Aktiva",okBadge));
+  ct.appendChild(cards([["Kas",/^kas$/i,"#10B981"],["Stok",/^stok$/i,"#F59E0B"],["Investasi (luar + dalam)",/^investasi/i,"#2563EB"]],"a",N.ta,PN?.ta));
+  ct.appendChild(comp("Komposisi Aktiva","a",[["Investasi (luar + dalam)",/^investasi/i]]));
+  ct.appendChild(secHead("Pasiva"));
+  ct.appendChild(cards([["Modal",/^modal/i,"#0EA5E9"],["Hasil Investasi",/^hasil investasi/i,"#2563EB"],["Laba (semua tahun)",/^laba/i,"#10B981"]],"p",N.tp,PN?.tp));
+  ct.appendChild(comp("Komposisi Pasiva","p",[["Modal",/^modal/i],["Laba",/^laba/i]]));
   // tabel neraca
   const card=el("div",{className:"fin-card"});
   card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Neraca "+S.fin.year),el("div",{className:"fin-chr"},[el("span",{},"angka lengkap · kolom terakhir = bulan terbaru"),el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("ner");}},"⇄ Bandingkan")])]));
