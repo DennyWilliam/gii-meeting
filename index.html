@@ -1964,10 +1964,12 @@ function buildSalPerson(ct){
 }
 // ── FINANCE ────────────────────────────────────────────────────────
 S.fin={months:{},loaded:false,loading:false,err:"",tab:"pl",mode:"month",month:null,year:null,open:{},met:"np",hideZero:false,cmp:null,up:null};
-const FIN_MON={JAN:1,FEB:2,MAR:3,APR:4,MEI:5,MAY:5,JUN:6,JUL:7,AGU:8,AUG:8,SEP:9,OKT:10,OCT:10,NOV:11,DES:12,DEC:12};
-function finMonthKey(lbl){
+const FIN_MON={JAN:1,FEB:2,MAR:3,APR:4,MEI:5,MAY:5,JUN:6,JUL:7,AGU:8,AGS:8,AGT:8,AUG:8,SEP:9,OKT:10,OCT:10,NOV:11,DES:12,DEC:12};
+function finMonthKey(lbl,defYear){
   const t=String(lbl||"").toUpperCase().replace(/^L\/R\s+/,"").replace(/\s+/g," ").trim();
-  const m=t.match(/^([A-Z]+) (\d{4})$/);if(!m)return null;
+  let m=t.match(/^([A-Z]+) (\d{4})$/);
+  if(!m&&defYear&&/^[A-Z]{3,10}$/.test(t))m=[t,t,defYear]; // label tanpa tahun ("JAN") → tahun dari nama sheet
+  if(!m)return null;
   const n=FIN_MON[m[1].slice(0,3)];return n?m[2]+"-"+String(n).padStart(2,"0"):null;
 }
 function finLbl(m){const[y,mm]=m.split("-");return MONTHS_ID[+mm-1]+" "+y;}
@@ -1999,9 +2001,9 @@ function finParse(buf,fileName){
       const H=a[hi].map(finNorm),ci=n=>H.indexOf(n);
       const cM=ci("MONTH"),cP=ci("DEPARTMENT"),cD=cP+1;
       const F={ts:ci("TOTAL SALES"),s:ci("SALES"),g:ci("GROSS PROFIT"),mk:ci("MARKETING"),ex:ci("EXPENSES"),np:ci("NET PROFIT")};
-      let cur=null;
+      let cur=null;const defY=(String(nR).match(/(20\d\d)/)||String(fileName||"").match(/(20\d\d)/)||[])[1];
       for(let i=hi+1;i<a.length;i++){const r=a[i]||[];
-        const mk=finMonthKey(r[cM]);if(mk){cur=mk;M(cur).pl={units:[],total:null};if(!found.pl.includes(cur))found.pl.push(cur);else warn.push("Rangkuman: "+finLbl(cur)+" muncul 2 kali, dipakai yang terakhir.");}
+        const mk=finMonthKey(r[cM],defY);if(mk){cur=mk;M(cur).pl={units:[],total:null};if(!found.pl.includes(cur))found.pl.push(cur);else warn.push("Rangkuman: "+finLbl(cur)+" muncul 2 kali, dipakai yang terakhir.");}
         if(!cur)continue;
         const pic=finNorm(r[cP]),dep=finNorm(r[cD]);
         const row={};for(const k in F)row[k]=finR(r[F[k]]);
@@ -2408,7 +2410,7 @@ function finCmpOpen(kind){
 function finDiffTds(x,y,cost,pp){
   if(x==null||y==null)return[el("td",{className:"r"},"–"),el("td",{className:"r"},pp?"":"–")];
   const d=y-x;const cls=d===0?"":(cost?(d>0?"fin-up":"fin-dn"):(d>0?"fin-dn":"fin-up"));
-  if(pp)return[el("td",{className:"r "+cls},(d>0?"+":"")+d.toLocaleString("id-ID",{maximumFractionDigits:1})+" pp"),el("td",{className:"r"},"")];
+  if(pp)return[el("td",{className:"r "+cls},(d>0?"+":"")+d.toLocaleString("id-ID",{maximumFractionDigits:1})+"%"),el("td",{className:"r"},"")];
   return[el("td",{className:"r "+cls},(d>0?"+":"")+fmtN(d)),el("td",{className:"r "+cls},x?((d>0?"+":"")+(d/Math.abs(x)*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"):(y?"baru":"–"))];
 }
 const FIN_MET=[["ts","Total sales"],["s","Sales"],["g","Gross profit"],["mk","Marketing"],["ex","Biaya"],["np","Net profit"],["npp","Net profit %"]];
@@ -2456,7 +2458,7 @@ function buildFinCompare(ct){
   if(kind==="pl"){
     const ma=finPMonths(PA,"pl"),mb=finPMonths(PB,"pl");const A=finUnits(ma),B=finUnits(mb);
     head(finPLbl(PA),finPLbl(PB));
-    if(isPP)note+="Selisih Net profit % ditulis dalam pp (poin persen) = NP% kiri dikurangi NP% kanan. ";
+    if(isPP)note+="Selisih Net profit % = NP% kiri dikurangi NP% kanan. ";
     const names=[...new Set([...A.units.map(u=>u.u),...B.units.map(u=>u.u)])].sort((p,q)=>((A.units.find(u=>u.u===q)?.s||0)-(A.units.find(u=>u.u===p)?.s||0)));
     names.forEach(n=>{const a=A.units.find(u=>u.u===n),b=B.units.find(u=>u.u===n);line(el("div",{className:"fin-un"},[el("span",{className:"fin-dot",style:{background:finColor(n)}}),finName(n)]),a?mv(a):null,b?mv(b):null);});
     line("Total",mv(A.T),mv(B.T),"fin-tot");
