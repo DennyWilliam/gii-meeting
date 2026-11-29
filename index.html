@@ -2383,7 +2383,7 @@ function buildFinNer(ct){
     const pos=parts.reduce((a,x)=>a+x[1],0);
     let show=parts.filter(x=>x[1]/pos>=0.03);const rest=parts.filter(x=>x[1]/pos<0.03);if(rest.length)show.push([rest.map(x=>x[0]).join(" + "),rest.reduce((a,x)=>a+x[1],0)]);
     const bar=el("div",{className:"fin-cbar"}),lg=el("div",{className:"fin-clg"});
-    const NCOL=[[/^kas$/i,"#10B981"],[/^stok$/i,"#F59E0B"],[/^investasi/i,"#2563EB"],[/^piutang/i,"#8B5CF6"],[/^bayar/i,"#EC4899"],[/^modal/i,"#0EA5E9"],[/^hasil investasi/i,"#2563EB"],[/^laba/i,"#10B981"],[/^hutang/i,"#9CA3AF"]];
+    const NCOL=[[/^kas$/i,"#10B981"],[/^stok$/i,"#F59E0B"],[/^investasi/i,"#2563EB"],[/^piutang/i,"#8B5CF6"],[/^bayar/i,"#EC4899"],[/^modal( awal)?$/i,"#0EA5E9"],[/^hasil investasi/i,"#2563EB"],[/^laba/i,"#10B981"],[/^hutang/i,"#9CA3AF"]];
     show.forEach(([n,v],i)=>{const c=(NCOL.find(([re])=>re.test(n))||[0,["#CBD5E1","#A78BFA","#F472B6","#94A3B8"][i%4]])[1];bar.appendChild(el("span",{style:{width:(v/pos*100)+"%",background:c},title:n+": Rp "+fmtN(v)}));lg.appendChild(el("span",{title:"Rp "+fmtN(v)},[el("i",{style:{background:c}}),n+" "+(v/pos*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"]));});
     cc.append(bar,lg);
     const neg=rows.filter(x=>x[1]<0);
