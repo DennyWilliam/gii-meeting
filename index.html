@@ -2359,6 +2359,10 @@ function buildFinEx(ct){
 function finCellFull(v,cls){return el("td",{className:"r"+(v<0?" fin-neg":"")+(cls?" "+cls:"")},v?fmtN(v):"–");}
 // ── Neraca
 const FIN_ASCOL=["#10B981","#6D4FD8","#F59E0B","#2563EB","#A78BFA","#EC4899","#9CA3AF","#CBD5E1"];
+// Nama & urutan akun neraca yang ditampilkan
+function finNerName(n){return/^modal$/i.test(String(n).trim())?"Modal Awal":n;}
+function finNerOrder(names){const a=names.slice();const hi=a.findIndex(n=>/^hasil investasi$/i.test(n.trim())),lt=a.findIndex(n=>/^laba tahun lalu$/i.test(n.trim()));
+  if(hi>-1&&lt>-1&&hi>lt){const [x]=a.splice(hi,1);a.splice(lt,0,x);}return a;}
 function buildFinNer(ct){
   const ms=finYearMonths("ner");
   if(!ms.length){ct.appendChild(el("div",{className:"sal-empty"},"Belum ada data neraca untuk tahun "+S.fin.year+"."));return;}
@@ -2403,8 +2407,8 @@ function buildFinNer(ct){
   const hr=el("tr",{});hr.appendChild(el("th",{},"Akun"));ms.forEach((m,i)=>hr.appendChild(el("th",{className:"r"+(i===ms.length-1?" fin-last":"")},finShort(m))));t.appendChild(hr);
   [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,title,tk])=>{
     const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{},title));sh.appendChild(el("td",{colSpan:String(ms.length)},""));t.appendChild(sh);
-    const names=[];ms.forEach(m=>S.fin.months[m].data.ner[g].forEach(([n])=>{if(!names.includes(n))names.push(n);}));
-    names.forEach(n=>{const tr=el("tr",{});tr.appendChild(el("td",{},n));ms.forEach((m,i)=>{const r=S.fin.months[m].data.ner[g].find(x=>x[0]===n);tr.appendChild(finCellFull(r?r[1]:null,i===ms.length-1?"fin-last":""));});t.appendChild(tr);});
+    let names=[];ms.forEach(m=>S.fin.months[m].data.ner[g].forEach(([n])=>{if(!names.includes(n))names.push(n);}));names=finNerOrder(names);
+    names.forEach(n=>{const tr=el("tr",{});tr.appendChild(el("td",{},finNerName(n)));ms.forEach((m,i)=>{const r=S.fin.months[m].data.ner[g].find(x=>x[0]===n);tr.appendChild(finCellFull(r?r[1]:null,i===ms.length-1?"fin-last":""));});t.appendChild(tr);});
     const tr=el("tr",{className:"fin-tot"});tr.appendChild(el("td",{},"Total "+title.toLowerCase()));ms.forEach((m,i)=>tr.appendChild(finCellFull(S.fin.months[m].data.ner[tk],i===ms.length-1?"fin-last":"")));t.appendChild(tr);
   });
   const wrap=el("div",{style:{overflowX:"auto"},className:"fin-scrollR"},t);card.appendChild(wrap);ct.appendChild(card);
@@ -2519,8 +2523,8 @@ function buildFinCompare(ct){
     head(finPLbl(PA),finPLbl(PB));
     [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,title,tk])=>{
       const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{colSpan:"5"},title));t.appendChild(sh);
-      const names=[...new Set([...(NA?.[g]||[]).map(x=>x[0]),...(NB?.[g]||[]).map(x=>x[0])])];
-      names.forEach(n=>{const x=(NA?.[g]||[]).find(r=>r[0]===n)?.[1]??null,y=(NB?.[g]||[]).find(r=>r[0]===n)?.[1]??null;const tr=el("tr",{});tr.append(el("td",{},n),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,/hutang/i.test(n),false));t.appendChild(tr);});
+      const names=finNerOrder([...new Set([...(NA?.[g]||[]).map(x=>x[0]),...(NB?.[g]||[]).map(x=>x[0])])]);
+      names.forEach(n=>{const x=(NA?.[g]||[]).find(r=>r[0]===n)?.[1]??null,y=(NB?.[g]||[]).find(r=>r[0]===n)?.[1]??null;const tr=el("tr",{});tr.append(el("td",{},finNerName(n)),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,/hutang/i.test(n),false));t.appendChild(tr);});
       const tr=el("tr",{className:"fin-tot"});tr.append(el("td",{},"Total "+title.toLowerCase()),vtd(NA?.[tk]??null,"fin-cA"),vtd(NB?.[tk]??null),...finDiffTds(NB?.[tk]??null,NA?.[tk]??null,false,false));t.appendChild(tr);
     });
     note="Hijau = membaik (aset naik / hutang turun), merah = memburuk. ";
@@ -2594,8 +2598,8 @@ function finExport(){
     // Neraca
     const nM=finYearMonths("ner");
     if(nM.length){const ne=[["Neraca "+y+" (Rp)"],[],["Kelompok","Akun",...nM.map(finShort)]];
-      [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,t,tk])=>{const names=[];nM.forEach(m=>S.fin.months[m].data.ner[g].forEach(([n])=>{if(!names.includes(n))names.push(n);}));
-        names.forEach(n=>ne.push([t,n,...nM.map(m=>{const r=S.fin.months[m].data.ner[g].find(x=>x[0]===n);return r?r[1]:null;})]));
+      [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,t,tk])=>{let names=[];nM.forEach(m=>S.fin.months[m].data.ner[g].forEach(([n])=>{if(!names.includes(n))names.push(n);}));names=finNerOrder(names);
+        names.forEach(n=>ne.push([t,finNerName(n),...nM.map(m=>{const r=S.fin.months[m].data.ner[g].find(x=>x[0]===n);return r?r[1]:null;})]));
         ne.push([t,"TOTAL "+t,...nM.map(m=>S.fin.months[m].data.ner[tk])]);ne.push([]);});
       sheet("Neraca",ne,[10,20,...nM.map(()=>18)]);}
     if(!wb.SheetNames.length){showToast("Belum ada data untuk "+y);return;}
