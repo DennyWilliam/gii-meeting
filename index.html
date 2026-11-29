@@ -2406,7 +2406,7 @@ function finCmpOpen(kind){
   S.fin.cmp={kind,mode:yr&&kind!=="ner"?"r":"m",a:{t:"m",m:am},b:{t:"m",m:bm},ra:{t:"r",y:am.slice(0,4),to},rb:{t:"r",y:String(+am.slice(0,4)-1),to},met:"s"};render();
 }
 function finDiffTds(x,y,cost,pp){
-  if(x==null||y==null)return[el("td",{className:"r"},"–"),el("td",{className:"r"},"–")];
+  if(x==null||y==null)return[el("td",{className:"r"},"–"),el("td",{className:"r"},pp?"":"–")];
   const d=y-x;const cls=d===0?"":(cost?(d>0?"fin-up":"fin-dn"):(d>0?"fin-dn":"fin-up"));
   if(pp)return[el("td",{className:"r "+cls},(d>0?"+":"")+d.toLocaleString("id-ID",{maximumFractionDigits:1})+" pp"),el("td",{className:"r"},"")];
   return[el("td",{className:"r "+cls},(d>0?"+":"")+fmtN(d)),el("td",{className:"r "+cls},x?((d>0?"+":"")+(d/Math.abs(x)*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"):(y?"baru":"–"))];
@@ -2456,6 +2456,7 @@ function buildFinCompare(ct){
   if(kind==="pl"){
     const ma=finPMonths(PA,"pl"),mb=finPMonths(PB,"pl");const A=finUnits(ma),B=finUnits(mb);
     head(finPLbl(PA),finPLbl(PB));
+    if(isPP)note+="Selisih Net profit % ditulis dalam pp (poin persen) = NP% kiri dikurangi NP% kanan. ";
     const names=[...new Set([...A.units.map(u=>u.u),...B.units.map(u=>u.u)])].sort((p,q)=>((A.units.find(u=>u.u===q)?.s||0)-(A.units.find(u=>u.u===p)?.s||0)));
     names.forEach(n=>{const a=A.units.find(u=>u.u===n),b=B.units.find(u=>u.u===n);line(el("div",{className:"fin-un"},[el("span",{className:"fin-dot",style:{background:finColor(n)}}),finName(n)]),a?mv(a):null,b?mv(b):null);});
     line("Total",mv(A.T),mv(B.T),"fin-tot");
