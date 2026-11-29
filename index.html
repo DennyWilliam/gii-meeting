@@ -1645,7 +1645,7 @@ function buildBackupFooter(sb){
   foot.append(st,row);sb.appendChild(foot);
 }
 // ── SALARY ─────────────────────────────────────────────────────────
-S.sal={months:{},loaded:false,loading:false,err:"",needPass:false,passErr:"",mode:"month",month:null,year:null,pt:"all",dep:"all",deps:[],depOpen:false,q:"",person:null,sort:"g",up:null,bonusEdit:null};
+S.sal={months:{},loaded:false,loading:false,err:"",needPass:false,passErr:"",mode:"month",month:null,year:null,pt:"all",dep:"all",deps:[],divs:[],ddOpen:null,q:"",person:null,sort:"g",up:null,bonusEdit:null};
 const SAL_GPO="GPO";
 function salPass(){try{return localStorage.getItem("sal_pass")||"";}catch(e){return"";}}
 function setSalPass(p){try{p?localStorage.setItem("sal_pass",p):localStorage.removeItem("sal_pass");}catch(e){}}
@@ -1747,7 +1747,7 @@ async function salSaveBonus(month,name,val,note){
   }catch(e){showToast(/conflict/.test(e.message)?"⚠ Data diubah dari perangkat lain, muat ulang":"⚠ Gagal simpan bonus");if(/conflict/.test(e.message)){S.sal.loaded=false;}render();}
 }
 // data aktif sesuai mode (bulan / tahun) → per orang
-function salDepOk(d){return!S.sal.deps.length||S.sal.deps.includes(d);}
+function salDepOk(d,v){return(!S.sal.deps.length||S.sal.deps.includes(d))&&(v===undefined||!S.sal.divs.length||S.sal.divs.includes(v));}
 function salActive(){
   const ms=S.sal.mode==="month"?(S.sal.month?[S.sal.month]:[]):Object.keys(S.sal.months).filter(m=>m.startsWith(S.sal.year)).sort();
   const people={};
@@ -1761,7 +1761,7 @@ function salActive(){
   const byPt={},byDep={};
   ms.forEach(m=>(S.sal.months[m].rows||[]).forEach(r=>{
     if(S.sal.pt!=="all"&&r.pt!==S.sal.pt)return;
-    if(!salDepOk(r.dep))return;
+    if(!salDepOk(r.dep,r.div))return;
     add(byDep,r.dep,r);add(byPt,r.pt,r);
   }));
   return{ms,people:Object.values(people),byPt,byDep};
@@ -1787,7 +1787,7 @@ function buildSalaryTopbar(tb){
 function salExport(){
   ensureXlsx(()=>{const a=salActive();const lbl=S.sal.mode==="month"?S.sal.month:S.sal.year;
     const rows=[["Nama","PT","Departemen","Divisi","Posisi","Level","Gaji","Bonus","Total","Keterangan bonus"]];
-    a.people.filter(p=>(S.sal.pt==="all"||p.pt===S.sal.pt)&&salDepOk(p.dep)&&(p.g>0||p.b>0)).sort((x,y)=>y.g-x.g).forEach(p=>rows.push([p.n,p.pt,p.dep,p.div,p.pos,p.lvl,p.g,p.b||null,p.g+p.b,p.notes.join(" | ")||null]));
+    a.people.filter(p=>(S.sal.pt==="all"||p.pt===S.sal.pt)&&salDepOk(p.dep,p.div)&&(p.g>0||p.b>0)).sort((x,y)=>y.g-x.g).forEach(p=>rows.push([p.n,p.pt,p.dep,p.div,p.pos,p.lvl,p.g,p.b||null,p.g+p.b,p.notes.join(" | ")||null]));
     const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);xlsFmt(ws,0);ws["!cols"]=[{wch:30},{wch:8},{wch:20},{wch:18},{wch:24},{wch:7},{wch:14},{wch:14},{wch:16},{wch:40}];XLSX.utils.book_append_sheet(wb,ws,"Salary "+lbl);XLSX.writeFile(wb,"salary-"+lbl+".xlsx");});
 }
 function salGroupTable(title,obj,nMonths){
@@ -1812,22 +1812,23 @@ function salGroupTable(title,obj,nMonths){
   if(!ent.length)card.appendChild(el("div",{className:"sal-empty"},"Belum ada data"));else card.appendChild(el("div",{style:{overflowX:"auto"}},tbl));
   return card;
 }
-function salDepDropdown(allDeps){
+function salDepDropdown(all,key,label){
+  key=key||"deps";label=label||"Departemen";
   const w=el("div",{className:"dep-dd"});
-  const n=S.sal.deps.length;
-  w.appendChild(el("button",{className:"dep-dd-btn"+(n?" on":""),onclick:e=>{e.stopPropagation();S.sal.depOpen=!S.sal.depOpen;render();}},"Departemen: "+(n?(n===1?S.sal.deps[0]:n+" dipilih"):"Semua")+" ▾"));
-  if(S.sal.depOpen){
+  const sel=S.sal[key],n=sel.length,open=S.sal.ddOpen===key;
+  w.appendChild(el("button",{className:"dep-dd-btn"+(n?" on":""),onclick:e=>{e.stopPropagation();S.sal.ddOpen=open?null:key;render();}},label+": "+(n?(n===1?sel[0]:n+" dipilih"):"Semua")+" ▾"));
+  if(open){
     const pn=el("div",{className:"dep-dd-panel",onclick:e=>e.stopPropagation()});
     const top=el("div",{className:"dep-dd-top"});
-    top.append(el("button",{onclick:()=>{S.sal.deps=[...allDeps];render();}},"Pilih semua"),el("button",{onclick:()=>{S.sal.deps=[];render();}},"Reset"));
+    top.append(el("button",{onclick:()=>{S.sal[key]=[...all];render();}},"Pilih semua"),el("button",{onclick:()=>{S.sal[key]=[];render();}},"Reset"));
     pn.appendChild(top);
-    allDeps.forEach(d=>{const lb=el("label",{className:"dep-dd-item"});const cb=el("input",{type:"checkbox"});cb.checked=S.sal.deps.includes(d);
-      cb.onchange=()=>{S.sal.deps=cb.checked?[...S.sal.deps,d]:S.sal.deps.filter(x=>x!==d);render();};lb.append(cb,el("span",{},d||"–"));pn.appendChild(lb);});
+    all.forEach(d=>{const lb=el("label",{className:"dep-dd-item"});const cb=el("input",{type:"checkbox"});cb.checked=S.sal[key].includes(d);
+      cb.onchange=()=>{S.sal[key]=cb.checked?[...S.sal[key],d]:S.sal[key].filter(x=>x!==d);render();};lb.append(cb,el("span",{},d||"–"));pn.appendChild(lb);});
     w.appendChild(pn);
   }
   return w;
 }
-document.addEventListener("mousedown",e=>{if(S.sal&&S.sal.depOpen&&!e.target.closest(".dep-dd")){S.sal.depOpen=false;render();}});
+document.addEventListener("mousedown",e=>{if(S.sal&&S.sal.ddOpen&&!e.target.closest(".dep-dd")){S.sal.ddOpen=null;render();}});
 function buildSalaryContent(ct){
   if(S.sal.needPass){
     const box=el("div",{className:"soon-box"});
@@ -1871,13 +1872,15 @@ function buildSalaryContent(ct){
   if(S.sal.person){buildSalPerson(ct);return;}
   const allDeps=[...new Set(A.people.filter(p=>S.sal.pt==="all"||p.pt===S.sal.pt).map(p=>p.dep))].sort();
   S.sal.deps=S.sal.deps.filter(d=>allDeps.includes(d));
-  const ppl=A.people.filter(p=>(S.sal.pt==="all"||p.pt===S.sal.pt)&&salDepOk(p.dep)&&(p.g>0||p.b>0));
+  const allDivs=[...new Set(A.people.filter(p=>(S.sal.pt==="all"||p.pt===S.sal.pt)&&salDepOk(p.dep)).map(p=>p.div))].sort();
+  S.sal.divs=S.sal.divs.filter(d=>allDivs.includes(d));
+  const ppl=A.people.filter(p=>(S.sal.pt==="all"||p.pt===S.sal.pt)&&salDepOk(p.dep,p.div)&&(p.g>0||p.b>0));
   const nM=Math.max(1,A.ms.length);
   const tot=ppl.reduce((a,p)=>a+p.g,0),bon=ppl.reduce((a,p)=>a+p.b,0),cnt=ppl.filter(p=>p.g>0).length;
   const hcSum=Object.values(A.byPt).reduce((a,v)=>a+v.hc,0);
   const k=el("div",{className:"sal-kpi"});
   const YRk=S.sal.mode==="year";
-  const fl=S.sal.deps.length?" · "+(S.sal.deps.length===1?S.sal.deps[0]:S.sal.deps.length+" departemen"):"";
+  const fl=(S.sal.deps.length?" · "+(S.sal.deps.length===1?S.sal.deps[0]:S.sal.deps.length+" departemen"):"")+(S.sal.divs.length?" · "+(S.sal.divs.length===1?S.sal.divs[0]:S.sal.divs.length+" divisi"):"");
   [["Total gaji"+(YRk?" "+S.sal.year+" ("+A.ms.length+" bln)":"")+fl,"Rp "+fmtN(tot),null],
    [YRk?"Karyawan rata-rata/bln"+fl:"Karyawan"+fl,YRk?(hcSum/nM).toLocaleString("id-ID",{maximumFractionDigits:0})+" orang":cnt+" orang",YRk?cnt+" orang pernah digaji tahun ini":null],
    ["Bonus"+fl,"Rp "+fmtN(bon),null],
@@ -1890,7 +1893,7 @@ function buildSalaryContent(ct){
   const fx=el("div",{style:{marginLeft:"auto",display:"flex",gap:"6px"}});
   const si=el("input",{type:"text",id:"sal-q",placeholder:"🔍 Cari nama / posisi"});si.value=S.sal.q;si.style.cssText="border:1px solid #e5e7eb;border-radius:6px;padding:4px 9px;font-size:12px;width:170px;";
   si.oninput=e=>{S.sal.q=e.target.value;S.sal._cur=e.target.selectionStart;render();const n=document.getElementById("sal-q");if(n){n.focus();n.setSelectionRange(S.sal._cur,S.sal._cur);}};
-  fx.append(si,salDepDropdown(allDeps));
+  fx.append(si,salDepDropdown(allDeps,"deps","Departemen"),salDepDropdown(allDivs,"divs","Divisi"));
   h.appendChild(fx);card.appendChild(h);
   const q=S.sal.q.trim().toLowerCase();
   let list=ppl.filter(p=>(!q||(p.n+" "+p.pos).toLowerCase().includes(q)));
@@ -1935,7 +1938,7 @@ function buildSalaryContent(ct){
   // baris total sesuai filter
   const tG=list.reduce((a,p)=>a+p.g,0),tB=list.reduce((a,p)=>a+(YR?p.b:(p.bRaw||0)),0),tN=list.filter(p=>p.g>0).length;
   const ft=el("tr",{className:"sal-total"});
-  ft.appendChild(el("td",{colSpan:"6"},"Total"+(S.sal.deps.length?" "+S.sal.deps.join(", "):"")+(q?" (hasil cari)":"")+" · "+tN+" orang terima gaji"+(YR?" ("+A.ms.length+" bln)":"")));
+  ft.appendChild(el("td",{colSpan:"6"},"Total"+(S.sal.deps.length?" "+S.sal.deps.join(", "):"")+(S.sal.divs.length?" · "+S.sal.divs.join(", "):"")+(q?" (hasil cari)":"")+" · "+tN+" orang terima gaji"+(YR?" ("+A.ms.length+" bln)":"")));
   if(YR)ft.appendChild(el("td",{},""));
   ft.appendChild(el("td",{className:"r"},fmtN(tG)));
   if(YR)ft.appendChild(el("td",{className:"r",title:"Total gaji ÷ jumlah bulan"},A.ms.length?fmtN(Math.round(tG/A.ms.length)):"–"));
