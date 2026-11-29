@@ -2394,8 +2394,8 @@ function buildFinNer(ct){
   ct.appendChild(cards([["Kas",/^kas$/i,"#10B981"],["Stok",/^stok$/i,"#F59E0B"],["Investasi (luar + dalam)",/^investasi/i,"#2563EB"]],"a",N.ta,PN?.ta));
   ct.appendChild(comp("Komposisi Aktiva","a",[["Investasi (luar + dalam)",/^investasi/i]]));
   ct.appendChild(secHead("Pasiva"));
-  ct.appendChild(cards([["Modal",/^modal/i,"#0EA5E9"],["Hasil Investasi",/^hasil investasi/i,"#2563EB"],["Laba (semua tahun)",/^laba/i,"#10B981"]],"p",N.tp,PN?.tp));
-  ct.appendChild(comp("Komposisi Pasiva","p",[["Modal",/^modal/i],["Laba",/^laba/i]]));
+  ct.appendChild(cards([["Modal Awal",/^modal$/i,"#0EA5E9"],["Hasil Investasi",/^hasil investasi/i,"#2563EB"],["Laba (semua tahun)",/^laba/i,"#10B981"]],"p",N.tp,PN?.tp));
+  ct.appendChild(comp("Komposisi Pasiva","p",[["Modal Awal",/^modal$/i],["Laba",/^laba/i]]));
   // tabel neraca
   const card=el("div",{className:"fin-card"});
   card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Neraca "+S.fin.year),el("div",{className:"fin-chr"},[el("span",{},"angka lengkap · kolom terakhir = bulan terbaru"),el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("ner");}},"⇄ Bandingkan")])]));
