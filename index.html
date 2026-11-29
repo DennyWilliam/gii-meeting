@@ -190,6 +190,14 @@ textarea{resize:none;}
 .fin-ea td:first-child{padding-left:12px!important;}
 .fin-gtot td{font-weight:600;color:#111827;background:#f8fafc;border-top:1px solid #e5e7eb;}
 .fin-sticky .fin-gtot td:first-child{background:#f8fafc;}
+.fin-chr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.fin-chr>span{font-size:11.5px;color:#9ca3af;}
+.fin-cmpbtn{border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;}
+.fin-cmpbtn:hover{background:#e0e7ff;}
+.fin-cmpctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:#6b7280;}
+.fin-cmpwrap{overflow:auto;max-height:58vh;}
+.fin-cmpt .fin-cA{font-weight:600;color:#111827;}
+.fin-md-w{width:min(860px,100%);}
 .fin-cnt{font-size:11px;font-weight:400;color:#9ca3af;}
 .fin-ea td{color:#4b5563;font-size:12px;padding-top:7px;padding-bottom:7px;}
 .fin-nsub td{font-size:11px;font-weight:600;letter-spacing:.5px;color:#9ca3af;padding:14px 4px 6px!important;border-top:none;}
@@ -2144,7 +2152,6 @@ function buildFinanceTopbar(tb){
     tb.appendChild(el("button",{className:"fin-tgl"+(S.fin.full?" on":""),title:"Tampilkan angka lengkap sampai satuan",onclick:()=>{S.fin.full=!S.fin.full;render();}},[el("i",{}),"Angka penuh"]));
   } else {
     tb.appendChild(mkSel(S.fin.year,ys.map(y=>[y,y]),e=>{S.fin.year=e.target.value;render();}));
-    tb.appendChild(el("button",{className:"ghost-btn on",onclick:()=>{const ms2=finYearMonths(S.fin.tab==="ex"?"acc":"ner");if(ms2.length<2){showToast("Butuh minimal 2 bulan data");return;}S.fin.cmp={a:ms2[ms2.length-2],b:ms2[ms2.length-1]};render();}},"⇄ Bandingkan bulan"));
     if(S.fin.tab==="ex")tb.appendChild(el("button",{className:"ghost-btn"+(S.fin.hideZero?" on":""),onclick:()=>{S.fin.hideZero=!S.fin.hideZero;render();}},(S.fin.hideZero?"☑":"☐")+" Sembunyikan akun 0"));
   }
   const sp=el("div",{});sp.style.flex="1";tb.appendChild(sp);
@@ -2243,7 +2250,7 @@ function buildFinPL(ct){
   ct.appendChild(k);
   // tabel per unit
   const box=el("div",{className:"fin-card"});
-  box.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Per bisnis unit · "+(YR?"Tahun "+S.fin.year+" ("+ms.length+" bln)":finLbl(S.fin.month))),el("span",{},"klik brand untuk buka / tutup rincian toko")]));
+  box.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Per bisnis unit · "+(YR?"Tahun "+S.fin.year+" ("+ms.length+" bln)":finLbl(S.fin.month))),el("div",{className:"fin-chr"},[el("span",{},"klik brand untuk buka / tutup rincian toko"),el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("pl");}},"⇄ Bandingkan")])]));
   const t=el("table",{className:"fin-t2 fin-tu"});
   const hr=el("tr",{});["Unit","Total sales","Sales","Gross profit","%","Marketing","%","Biaya","Net profit","%"].forEach((l,i)=>hr.appendChild(el("th",{className:i?"r":""},l)));t.appendChild(hr);
   const row=(o,cls,nameEl)=>{const tr=el("tr",{className:cls});tr.appendChild(el("td",{},nameEl));
@@ -2272,7 +2279,7 @@ function buildFinPL(ct){
   const pc=el("div",{className:"fin-card"});
   const seg=el("div",{className:"fin-seg"});
   [["ts","Total sales"],["s","Sales"],["g","Gross profit"],["mk","Marketing"],["ex","Biaya"],["np","Net profit"],["npp","Net profit %"]].forEach(([v,l])=>seg.appendChild(el("button",{className:met===v?"on":"",onclick:()=>{S.fin.met=v;render();}},l)));
-  pc.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Progres per bisnis unit · "+S.fin.year),seg]));
+  pc.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Progres per bisnis unit · "+S.fin.year),el("div",{className:"fin-chr"},[seg,el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("prog");}},"⇄ Bandingkan")])]));
   const cv=el("canvas",{id:"fin-chart"});pc.appendChild(el("div",{style:{position:"relative",height:"210px",margin:"4px 0 6px"}},cv));
   const per=yms.map(m=>finUnits([m])),all=finUnits(yms);
   const val=o=>!o?null:met==="npp"?(o.s>0?o.np/o.s*100:null):o[met];
@@ -2329,7 +2336,7 @@ function buildFinEx(ct){
         scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},y:{stacked:true,grid:{color:"rgba(0,0,0,.06)"},ticks:{font:{size:10},callback:v=>v.toLocaleString("id-ID")+" jt"}}}}});}),0);
   // tabel: urutan & struktur sama dengan sheet "2. Perbandingan"
   const card=el("div",{className:"fin-card"});
-  card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Pengeluaran per akun · "+S.fin.year),el("span",{},"urutan sama dengan sheet Perbandingan"+(S.fin.hideZero?" · akun 0 disembunyikan":""))]));
+  card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Pengeluaran per akun · "+S.fin.year),el("div",{className:"fin-chr"},[el("span",{},"urutan sama dengan sheet Perbandingan"+(S.fin.hideZero?" · akun 0 disembunyikan":"")),el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("ex");}},"⇄ Bandingkan")])]));
   const t=el("table",{className:"fin-t2 fin-t3 fin-sticky"});
   const hr=el("tr",{});hr.appendChild(el("th",{},"Akun"));ms.forEach(m=>hr.appendChild(el("th",{className:"r"},finShort(m))));hr.appendChild(el("th",{className:"r fin-tc"},"Total"));t.appendChild(hr);
   const sumRow=(label,vals,cls)=>{const tr=el("tr",{className:cls});tr.appendChild(el("td",{},label));vals.forEach(v=>tr.appendChild(finCellFull(v)));tr.appendChild(finCellFull(vals.reduce((a,b)=>a+b,0),"fin-tc"));t.appendChild(tr);};
@@ -2370,7 +2377,7 @@ function buildFinNer(ct){
   cc.append(bar,lg);ct.appendChild(cc);
   // tabel neraca
   const card=el("div",{className:"fin-card"});
-  card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Neraca "+S.fin.year),el("span",{},"angka lengkap · kolom terakhir = bulan terbaru")]));
+  card.appendChild(el("div",{className:"fin-ch"},[el("b",{},"Neraca "+S.fin.year),el("div",{className:"fin-chr"},[el("span",{},"angka lengkap · kolom terakhir = bulan terbaru"),el("button",{className:"fin-cmpbtn",onclick:e=>{e.stopPropagation();finCmpOpen("ner");}},"⇄ Bandingkan")])]));
   const t=el("table",{className:"fin-t2 fin-t3 fin-sticky"});
   const hr=el("tr",{});hr.appendChild(el("th",{},"Akun"));ms.forEach((m,i)=>hr.appendChild(el("th",{className:"r"+(i===ms.length-1?" fin-last":"")},finShort(m))));t.appendChild(hr);
   [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,title,tk])=>{
@@ -2382,43 +2389,122 @@ function buildFinNer(ct){
   const wrap=el("div",{style:{overflowX:"auto"},className:"fin-scrollR"},t);card.appendChild(wrap);ct.appendChild(card);
 }
 // ── Pop up bandingkan bulan
+// ── Pop up Bandingkan (di tiap tabel) ─────────────────────────────
+// Periode: {t:"m",m:"2026-10"} = satu bulan · {t:"r",y:"2026",to:10} = Jan s/d bulan ke-10
+function finPMonths(P,key){if(!P)return[];if(P.t==="m")return S.fin.months[P.m]?.data?.[key]?[P.m]:[];
+  const r=[];for(let i=1;i<=P.to;i++){const m=P.y+"-"+String(i).padStart(2,"0");if(S.fin.months[m]?.data?.[key])r.push(m);}return r;}
+function finPLbl(P){if(P.t==="m")return finShort(P.m);const a=MONTHS_ID[0].slice(0,3),b=MONTHS_ID[P.to-1].slice(0,3);return(P.to===1?a:a+"–"+b)+" "+P.y;}
+function finPrevYearM(m){return(+m.slice(0,4)-1)+m.slice(4);}
+function finCmpOpen(kind){
+  const key=kind==="ex"?"acc":kind==="ner"?"ner":"pl";const all=finMonthsWith(key);
+  if(!all.length){showToast("Belum ada data");return;}
+  if(kind==="prog"){const ys=[...new Set(all.map(m=>m.slice(0,4)))].sort();const a=S.fin.year;const b=ys.filter(y=>y<a).pop()||ys[0];S.fin.cmp={kind,ya:a,yb:b,met:S.fin.met==="npp"?"np":S.fin.met,unit:"__total"};render();return;}
+  const am=(kind==="pl"&&S.fin.mode==="month"&&S.fin.month)?S.fin.month:finMonthsWith(key).filter(m=>m.startsWith(S.fin.year)).pop()||all[all.length-1];
+  const py=finPrevYearM(am);const bm=all.includes(py)?py:(all.filter(m=>m<am).pop()||am);
+  const yr=kind==="pl"&&S.fin.mode==="year";
+  const to=+am.slice(5);
+  S.fin.cmp={kind,mode:yr&&kind!=="ner"?"r":"m",a:{t:"m",m:am},b:{t:"m",m:bm},ra:{t:"r",y:am.slice(0,4),to},rb:{t:"r",y:String(+am.slice(0,4)-1),to},met:"s"};render();
+}
+function finDiffTds(x,y,cost,pp){
+  if(x==null||y==null)return[el("td",{className:"r"},"–"),el("td",{className:"r"},"–")];
+  const d=y-x;const cls=d===0?"":(cost?(d>0?"fin-up":"fin-dn"):(d>0?"fin-dn":"fin-up"));
+  if(pp)return[el("td",{className:"r "+cls},(d>0?"+":"")+d.toLocaleString("id-ID",{maximumFractionDigits:1})+" pp"),el("td",{className:"r"},"")];
+  return[el("td",{className:"r "+cls},(d>0?"+":"")+fmtN(d)),el("td",{className:"r "+cls},x?((d>0?"+":"")+(d/Math.abs(x)*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"):(y?"baru":"–"))];
+}
+const FIN_MET=[["ts","Total sales"],["s","Sales"],["g","Gross profit"],["mk","Marketing"],["ex","Biaya"],["np","Net profit"],["npp","Net profit %"]];
 function buildFinCompare(ct){
-  const isEx=S.fin.tab==="ex";const key=isEx?"acc":"ner";
-  const opts=finMonthsWith(key).map(m=>[m,finLbl(m)]);
-  const{a,b}=S.fin.cmp;
+  const C=S.fin.cmp,kind=C.kind;
+  const key=kind==="ex"?"acc":kind==="ner"?"ner":"pl";
+  const allM=finMonthsWith(key),years=[...new Set(allM.map(m=>m.slice(0,4)))].sort().reverse();
   const ov=el("div",{className:"fin-ov",onclick:e=>{if(e.target===ov){S.fin.cmp=null;render();}}});
-  const md=el("div",{className:"fin-md"});
-  const hd=el("div",{className:"fin-mh"});
-  hd.append(el("b",{},"Bandingkan "+(isEx?"pengeluaran":"neraca")),mkSel(a,opts,e=>{S.fin.cmp.a=e.target.value;render();}),el("span",{},"vs"),mkSel(b,opts,e=>{S.fin.cmp.b=e.target.value;render();}),el("button",{className:"ghost-btn",style:{marginLeft:"auto"},onclick:()=>{S.fin.cmp=null;render();}},"✕ Tutup"));
+  const md=el("div",{className:"fin-md fin-md-w"});
+  const title={pl:"Bandingkan per bisnis unit",prog:"Bandingkan progres tahunan",ex:"Bandingkan pengeluaran",ner:"Bandingkan neraca"}[kind];
+  const hd=el("div",{className:"fin-mh"});hd.appendChild(el("b",{},title));
+  hd.appendChild(el("button",{className:"ghost-btn",style:{marginLeft:"auto"},onclick:()=>{S.fin.cmp=null;render();}},"✕ Tutup"));
   md.appendChild(hd);
-  const t=el("table",{className:"sal-tbl fin-tbl"});
-  const hr=el("tr",{});["Akun",finShort(a),finShort(b),"Selisih","%"].forEach((l,i)=>hr.appendChild(el("th",{className:i?"r":""},l)));t.appendChild(hr);
-  const diff=(x,y,cost)=>{const d=y-x;const cls=d===0?"":(cost?(d>0?"fin-up":"fin-dn"):(d>0?"fin-dn":"fin-up"));return[el("td",{className:"r "+cls},(d>0?"+":"")+fmtN(d)),el("td",{className:"r "+cls},x?((d>0?"+":"")+(d/Math.abs(x)*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%"):(y?"baru":"–"))];};
-  const line=(name,x,y,cls,cost)=>{const tr=el("tr",{className:cls||""});tr.append(el("td",{},name),finCell(x),finCell(y),...diff(x,y,cost));t.appendChild(tr);};
-  if(isEx){
-    const A={},B={};(S.fin.months[a]?.data?.acc||[]).forEach(x=>A[x.c]=x);(S.fin.months[b]?.data?.acc||[]).forEach(x=>B[x.c]=x);
-    const codes=[...new Set([...Object.keys(A),...Object.keys(B)])];
-    let ta=0,tb=0;
-    finExGroups().forEach(([g,test])=>{
-      const rows=codes.filter(c=>test({c})).map(c=>({c,n:(A[c]||B[c]).n,x:A[c]?.v||0,y:B[c]?.v||0})).filter(r=>r.x||r.y);if(!rows.length)return;
-      const sx=rows.reduce((s,r)=>s+r.x,0),sy=rows.reduce((s,r)=>s+r.y,0);ta+=sx;tb+=sy;
-      t.appendChild(el("tr",{className:"fin-grp"},[el("td",{colSpan:"5"},g)]));
-      rows.forEach(r=>line(r.n,r.x,r.y,"fin-acc",true));
-      line("Total "+g,sx,sy,"fin-grp",true);
-    });
-    line("Jumlah Beban",ta,tb,"sal-total",true);
-    md.appendChild(el("div",{className:"fin-note"},"Urutan sama dengan sheet Perbandingan · akun yang 0 di kedua bulan disembunyikan · merah = biaya naik, hijau = biaya turun"));
+  const ctl=el("div",{className:"fin-cmpctl"});
+  const yOpts=years.map(y=>[y,y]);
+  let PA,PB;
+  if(kind==="prog"){
+    ctl.append(mkSel(C.ya,yOpts,e=>{C.ya=e.target.value;render();}),el("span",{},"vs"),mkSel(C.yb,yOpts,e=>{C.yb=e.target.value;render();}));
+    const units=[...new Set(allM.flatMap(m=>S.fin.months[m].data.pl.units.map(u=>u.u)))];
+    ctl.appendChild(mkSel(C.unit,[["__total","Semua unit (total)"],...units.map(u=>[u,finName(u)])],e=>{C.unit=e.target.value;render();}));
   } else {
-    const NA=S.fin.months[a]?.data?.ner,NB=S.fin.months[b]?.data?.ner;
-    [["a","Aktiva","ta",false],["p","Pasiva","tp",false]].forEach(([g,title,tk])=>{
-      t.appendChild(el("tr",{className:"fin-grp"},[el("td",{colSpan:"5"},title)]));
-      const names=[...new Set([...(NA?.[g]||[]).map(x=>x[0]),...(NB?.[g]||[]).map(x=>x[0])])];
-      names.forEach(n=>{const x=(NA?.[g]||[]).find(r=>r[0]===n)?.[1]||0,y=(NB?.[g]||[]).find(r=>r[0]===n)?.[1]||0;line(n,x,y,"",/hutang/i.test(n));});
-      line("Total "+title.toLowerCase(),NA?.[tk]||0,NB?.[tk]||0,"sal-total",false);
-    });
-    md.appendChild(el("div",{className:"fin-note"},"Hijau = membaik (aset naik / hutang turun) · merah = memburuk"));
+    if(kind!=="ner"){const tg=el("div",{className:"fin-seg"});[["m","Per bulan"],["r","Periode"]].forEach(([v,l])=>tg.appendChild(el("button",{className:C.mode===v?"on":"",onclick:()=>{C.mode=v;render();}},l)));ctl.appendChild(tg);}
+    if(C.mode==="m"||kind==="ner"){
+      const mOpts=allM.slice().reverse().map(m=>[m,finLbl(m)]);
+      ctl.append(mkSel(C.a.m,mOpts,e=>{C.a.m=e.target.value;render();}),el("span",{},"vs"),mkSel(C.b.m,mOpts,e=>{C.b.m=e.target.value;render();}));
+      ctl.appendChild(el("button",{className:"fin-chip-a",onclick:()=>{const p=finPrevYearM(C.a.m);if(!allM.includes(p)){showToast("Data "+finLbl(p)+" belum ada");return;}C.b.m=p;render();}},"= bulan sama tahun lalu"));
+      PA=C.a;PB=C.b;
+    } else {
+      const toOpts=MONTHS_ID.map((n,i)=>[String(i+1),n]);
+      ctl.append(el("span",{},"Jan s/d"),mkSel(String(C.ra.to),toOpts,e=>{C.ra.to=C.rb.to=+e.target.value;render();}),mkSel(C.ra.y,yOpts,e=>{C.ra.y=e.target.value;render();}),el("span",{},"vs"),mkSel(C.rb.y,yOpts,e=>{C.rb.y=e.target.value;render();}));
+      PA=C.ra;PB=C.rb;
+    }
   }
-  md.insertBefore(el("div",{style:{overflow:"auto",maxHeight:"62vh"}},t),md.lastChild);
+  if(kind==="pl"||kind==="prog"){const seg=el("div",{className:"fin-seg"});FIN_MET.forEach(([v,l])=>seg.appendChild(el("button",{className:C.met===v?"on":"",onclick:()=>{C.met=v;render();}},l)));ctl.appendChild(seg);}
+  md.appendChild(ctl);
+  const t=el("table",{className:"fin-t2 fin-t3 fin-cmpt"});
+  const cost=kind==="ex"||C.met==="mk"||C.met==="ex";
+  const isPP=C.met==="npp";
+  const mv=(o)=>!o?null:isPP?(o.s>0?o.np/o.s*100:null):o[C.met];
+  const show=v=>v==null?"–":isPP?v.toLocaleString("id-ID",{maximumFractionDigits:1})+"%":fmtN(v);
+  const vtd=(v,cls)=>el("td",{className:"r"+(v<0?" fin-neg":"")+(cls?" "+cls:"")},show(v));
+  const line=(nameEl,x,y,cls)=>{const tr=el("tr",{className:cls||""});tr.append(el("td",{},nameEl),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,cost,isPP));t.appendChild(tr);};
+  const head=(a,b)=>{const hr=el("tr",{});[kind==="pl"?"Unit":kind==="prog"?"Bulan":"Akun",a,b,"Selisih",isPP?"":"%"].forEach((l,i)=>hr.appendChild(el("th",{className:i?"r":""},l)));t.appendChild(hr);};
+  let note="";
+  if(kind==="pl"){
+    const ma=finPMonths(PA,"pl"),mb=finPMonths(PB,"pl");const A=finUnits(ma),B=finUnits(mb);
+    head(finPLbl(PA),finPLbl(PB));
+    const names=[...new Set([...A.units.map(u=>u.u),...B.units.map(u=>u.u)])].sort((p,q)=>((A.units.find(u=>u.u===q)?.s||0)-(A.units.find(u=>u.u===p)?.s||0)));
+    names.forEach(n=>{const a=A.units.find(u=>u.u===n),b=B.units.find(u=>u.u===n);line(el("div",{className:"fin-un"},[el("span",{className:"fin-dot",style:{background:finColor(n)}}),finName(n)]),a?mv(a):null,b?mv(b):null);});
+    line("Total",mv(A.T),mv(B.T),"fin-tot");
+    if(PA.t==="r"&&ma.length!==PA.to)note+="Data "+PA.y+" baru ada "+ma.length+" bulan. ";
+    if(PB.t==="r"&&mb.length!==PB.to)note+="Data "+PB.y+" baru ada "+mb.length+" bulan. ";
+  } else if(kind==="prog"){
+    const cv=el("canvas",{id:"fin-cmp-chart"});md.appendChild(el("div",{style:{position:"relative",height:"190px",margin:"4px 0 10px"}},cv));
+    head(C.ya,C.yb);
+    const get=(y,i)=>{const m=y+"-"+String(i+1).padStart(2,"0");if(!S.fin.months[m]?.data?.pl)return null;const r=finUnits([m]);return C.unit==="__total"?r.T:r.units.find(u=>u.u===C.unit)||null;};
+    const va=[],vb=[];
+    MONTHS_ID.forEach((n,i)=>{const a=get(C.ya,i),b=get(C.yb,i);if(!a&&!b)return;const x=a?mv(a):null,y=b?mv(b):null;va.push(x);vb.push(y);line(n,x,y);});
+    // total hanya bulan yang ada di kedua tahun
+    const both=MONTHS_ID.map((n,i)=>i).filter(i=>get(C.ya,i)&&get(C.yb,i));
+    const sum=(y)=>{const o={ts:0,s:0,g:0,mk:0,ex:0,np:0};both.forEach(i=>{const r=get(y,i);FIN_F.forEach(f=>o[f]+=r[f]||0);});return o;};
+    if(both.length)line("Total "+MONTHS_ID[both[0]].slice(0,3)+"–"+MONTHS_ID[both[both.length-1]].slice(0,3)+" (bulan yang ada di kedua tahun)",mv(sum(C.ya)),mv(sum(C.yb)),"fin-tot");
+    const labels=MONTHS_ID.map(n=>n.slice(0,3)).filter((n,i)=>get(C.ya,i)||get(C.yb,i));
+    setTimeout(()=>ensureChart(()=>{const c=document.getElementById("fin-cmp-chart");if(!c)return;if(window._finCmpChart)window._finCmpChart.destroy();
+      const col=C.unit==="__total"?"#6D4FD8":finColor(C.unit);
+      window._finCmpChart=new Chart(c,{type:"line",data:{labels,datasets:[{label:C.ya,data:va.map(v=>v==null?null:isPP?v:v/1e6),borderColor:col,backgroundColor:col,tension:.3,pointRadius:3,borderWidth:2.4},{label:C.yb,data:vb.map(v=>v==null?null:isPP?v:v/1e6),borderColor:"#B4B2A9",backgroundColor:"#B4B2A9",borderDash:[5,4],tension:.3,pointRadius:2,borderWidth:2}]},
+        options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"top",align:"start",labels:{boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:11}}},tooltip:{callbacks:{label:x=>x.dataset.label+": "+(isPP?x.parsed.y.toLocaleString("id-ID",{maximumFractionDigits:1})+"%":"Rp "+fmtN(Math.round(x.parsed.y*1e6)))}}},
+          scales:{y:{grid:{color:"rgba(0,0,0,.06)"},ticks:{font:{size:10},callback:v=>isPP?v+"%":v.toLocaleString("id-ID")+" jt"}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});}),0);
+  } else if(kind==="ex"){
+    const ma=finPMonths(PA,"acc"),mb=finPMonths(PB,"acc");
+    const sumAcc=ms=>{const o={};ms.forEach(m=>S.fin.months[m].data.acc.forEach(x=>{(o[x.c]=o[x.c]||{n:x.n,v:0}).v+=x.v;}));return o;};
+    const A=sumAcc(ma),B=sumAcc(mb);
+    const order=[];[...ma,...mb].forEach(m=>S.fin.months[m].data.acc.forEach(x=>{if(!order.includes(x.c))order.push(x.c);}));
+    head(finPLbl(PA),finPLbl(PB));let ta=0,tb=0;
+    finExGroups().forEach(([g,test])=>{
+      const rows=order.filter(c=>test({c})).map(c=>({n:(A[c]||B[c]).n,x:A[c]?.v||0,y:B[c]?.v||0})).filter(r=>r.x||r.y);if(!rows.length)return;
+      const sx=rows.reduce((s,r)=>s+r.x,0),sy=rows.reduce((s,r)=>s+r.y,0);ta+=sx;tb+=sy;
+      const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{colSpan:"5"},g));t.appendChild(sh);
+      rows.forEach(r=>line(r.n,r.x,r.y,"fin-ea"));
+      line("Total "+g,sx,sy,"fin-gtot");
+    });
+    line("Jumlah Beban",ta,tb,"fin-tot");
+    note="Urutan sama dengan sheet Perbandingan · akun yang 0 di kedua periode disembunyikan · merah = biaya naik, hijau = biaya turun. ";
+  } else {
+    const NA=S.fin.months[PA.m]?.data?.ner,NB=S.fin.months[PB.m]?.data?.ner;
+    head(finPLbl(PA),finPLbl(PB));
+    [["a","AKTIVA","ta"],["p","PASIVA","tp"]].forEach(([g,title,tk])=>{
+      const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{colSpan:"5"},title));t.appendChild(sh);
+      const names=[...new Set([...(NA?.[g]||[]).map(x=>x[0]),...(NB?.[g]||[]).map(x=>x[0])])];
+      names.forEach(n=>{const x=(NA?.[g]||[]).find(r=>r[0]===n)?.[1]??null,y=(NB?.[g]||[]).find(r=>r[0]===n)?.[1]??null;const tr=el("tr",{});tr.append(el("td",{},n),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,/hutang/i.test(n),false));t.appendChild(tr);});
+      const tr=el("tr",{className:"fin-tot"});tr.append(el("td",{},"Total "+title.toLowerCase()),vtd(NA?.[tk]??null,"fin-cA"),vtd(NB?.[tk]??null),...finDiffTds(NB?.[tk]??null,NA?.[tk]??null,false,false));t.appendChild(tr);
+    });
+    note="Hijau = membaik (aset naik / hutang turun), merah = memburuk. ";
+  }
+  md.appendChild(el("div",{className:"fin-cmpwrap"},t));
+  md.appendChild(el("div",{className:"fin-note"},note+"Selisih & % = kolom kiri dibanding kolom kanan."));
   ov.appendChild(md);ct.appendChild(ov);
 }
 // ── Ganti kata sandi (Salary & Finance) ───────────────────────────
