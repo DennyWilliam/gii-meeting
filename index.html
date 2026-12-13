@@ -120,6 +120,7 @@ textarea{resize:none;}
 .fin-grp td{font-weight:700;background:#f1f5f9;color:#111827!important;}
 .fin-acc td:first-child{padding-left:16px;color:#4b5563!important;}
 .fin-note{font-size:11.5px;color:#9ca3af;margin-top:6px;}
+.fin-gap td{height:14px;border:none!important;background:#fff;}
 .fin-ok{font-size:12px;color:#047857;background:#ecfdf5;border-radius:6px;padding:5px 9px;margin:4px 0;}
 .fin-up{color:#dc2626!important;}.fin-dn{color:#059669!important;}
 .fin-up-row{display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap;}
@@ -2329,6 +2330,10 @@ function finExGroups(){
   // sesuai struktur sheet "2. Perbandingan": Beban Operasional (61/62) dan Beban Non Operasional (71/91)
   return[["Beban Operasional",a=>/^6/.test(a.c)],["Beban Non Operasional",a=>/^(7|9)/.test(a.c)]];
 }
+// Pendapatan Lain-lain (akun 81.xx). Tanda di Excel beda per tahun (2024: minus = pendapatan, 2025+: plus = pendapatan),
+// jadi dicek per bulan: Laba Bersih − Laba Operasional harus = Total Pendapatan Lain-lain. Ditampilkan + = pendapatan.
+const FIN_PEND=["Pendapatan Lain-lain",a=>/^8/.test(a.c)];
+function finPendSign(m){const s=S.fin.months[m]?.data?.accSum;if(!s||s.labaBersih==null||s.labaOp==null||!s.pendLain)return 1;const d=s.labaBersih-s.labaOp;return Math.abs(d+s.pendLain)<Math.abs(d-s.pendLain)?-1:1;}
 const FIN_EXCOL={"Beban Operasional":"#2563EB","Beban Non Operasional":"#9CA3AF"};
 function finKCard(k,color,label,val,subs){const c=el("div",{className:"fin-kc",style:{borderTopColor:color}});
   c.append(el("div",{className:"fin-kl"},label),el("div",{className:"fin-kv fin-kv-full"},"Rp "+fmtN(val)));
@@ -2367,9 +2372,21 @@ function buildFinEx(ct){
     sumRow("Total "+G.g,G.sums,"fin-gtot");
   });
   sumRow("Jumlah Beban",GT,"fin-tot");
+  const prow=codes.filter(FIN_PEND[1]).map(a=>({...a,v:ms.map((m,i)=>finPendSign(m)*(byM[i][a.c]?.v||0))}));
+  let PS=null;
+  if(prow.length){prow.forEach(r=>r.t=r.v.reduce((x,y)=>x+y,0));PS=ms.map((m,i)=>prow.reduce((x,r)=>x+r.v[i],0));
+    const sp=el("tr",{className:"fin-gap"});sp.appendChild(el("td",{colSpan:String(ms.length+2)},""));t.appendChild(sp);
+    const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{},"Pendapatan Lain-lain (pembanding)"));sh.appendChild(el("td",{colSpan:String(ms.length+1)},""));t.appendChild(sh);
+    prow.forEach(r=>{if(S.fin.hideZero&&r.v.every(v=>!v))return;
+      const tr=el("tr",{className:"fin-ea"});tr.appendChild(el("td",{title:r.c},r.n));r.v.forEach(v=>tr.appendChild(finCellFull(v)));tr.appendChild(finCellFull(r.t,"fin-tc"));t.appendChild(tr);});
+    sumRow("Total Pendapatan Lain-lain",PS,"fin-gtot");
+  }
   card.appendChild(el("div",{style:{overflowX:"auto"},className:"fin-scrollR"},t));
   const chk=ms.filter((m,i)=>{const s2=S.fin.months[m].data.accSum?.jumlahBeban;return s2!=null&&Math.abs(s2-GT[i])>10;});
   if(chk.length)card.appendChild(el("div",{className:"sal-up-w"},"⚠ Jumlah Beban tidak sama dengan laporan di: "+chk.map(finShort).join(", ")));
+  if(PS){const chk2=ms.filter((m,i)=>{const s2=S.fin.months[m].data.accSum?.pendLain;return s2!=null&&Math.abs(finPendSign(m)*s2-PS[i])>10;});
+    if(chk2.length)card.appendChild(el("div",{className:"sal-up-w"},"⚠ Total Pendapatan Lain-lain tidak sama dengan laporan di: "+chk2.map(finShort).join(", ")));
+    card.appendChild(el("div",{className:"fin-note"},"Pendapatan Lain-lain: angka + = menambah laba, − = mengurangi laba (tanda disamakan untuk semua tahun)."));}
   ct.appendChild(card);
 }
 function finCellFull(v,cls){return el("td",{className:"r"+(v<0?" fin-neg":"")+(cls?" "+cls:"")},v?fmtN(v):"–");}
@@ -2491,7 +2508,7 @@ function buildFinCompare(ct){
   const mv=(o)=>!o?null:isPP?(o.s>0?o.np/o.s*100:null):o[C.met];
   const show=v=>v==null?"–":isPP?v.toLocaleString("id-ID",{maximumFractionDigits:1})+"%":fmtN(v);
   const vtd=(v,cls)=>el("td",{className:"r"+(v<0?" fin-neg":"")+(cls?" "+cls:"")},show(v));
-  const line=(nameEl,x,y,cls)=>{const tr=el("tr",{className:cls||""});tr.append(el("td",{},nameEl),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,cost,isPP));t.appendChild(tr);};
+  const line=(nameEl,x,y,cls,cst=cost)=>{const tr=el("tr",{className:cls||""});tr.append(el("td",{},nameEl),vtd(x,"fin-cA"),vtd(y),...finDiffTds(y,x,cst,isPP));t.appendChild(tr);};
   const head=(a,b)=>{const hr=el("tr",{});[kind==="pl"?"Unit":kind==="prog"?"Bulan":"Akun",a,b,"Selisih",isPP?"":"%"].forEach((l,i)=>hr.appendChild(el("th",{className:i?"r":""},l)));t.appendChild(hr);};
   let note="";
   if(kind==="pl"){
@@ -2521,7 +2538,7 @@ function buildFinCompare(ct){
           scales:{y:{grid:{color:"rgba(0,0,0,.06)"},ticks:{font:{size:10},callback:v=>isPP?v+"%":v.toLocaleString("id-ID")+" jt"}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});}),0);
   } else if(kind==="ex"){
     const ma=finPMonths(PA,"acc"),mb=finPMonths(PB,"acc");
-    const sumAcc=ms=>{const o={};ms.forEach(m=>S.fin.months[m].data.acc.forEach(x=>{(o[x.c]=o[x.c]||{n:x.n,v:0}).v+=x.v;}));return o;};
+    const sumAcc=ms=>{const o={};ms.forEach(m=>{const sg=finPendSign(m);S.fin.months[m].data.acc.forEach(x=>{(o[x.c]=o[x.c]||{n:x.n,v:0}).v+=FIN_PEND[1](x)?sg*x.v:x.v;});});return o;};
     const A=sumAcc(ma),B=sumAcc(mb);
     const order=[];[...ma,...mb].forEach(m=>S.fin.months[m].data.acc.forEach(x=>{if(!order.includes(x.c))order.push(x.c);}));
     head(finPLbl(PA),finPLbl(PB));let ta=0,tb=0;
@@ -2533,6 +2550,10 @@ function buildFinCompare(ct){
       line("Total "+g,sx,sy,"fin-gtot");
     });
     line("Jumlah Beban",ta,tb,"fin-tot");
+    {const rows=order.filter(c=>FIN_PEND[1]({c})).map(c=>({n:(A[c]||B[c]).n,x:A[c]?.v||0,y:B[c]?.v||0})).filter(r=>r.x||r.y);
+     if(rows.length){const sh=el("tr",{className:"fin-nsub"});sh.appendChild(el("td",{colSpan:"5"},"Pendapatan Lain-lain (pembanding)"));t.appendChild(sh);
+       rows.forEach(r=>line(r.n,r.x,r.y,"fin-ea",false));
+       line("Total Pendapatan Lain-lain",rows.reduce((s,r)=>s+r.x,0),rows.reduce((s,r)=>s+r.y,0),"fin-gtot",false);}}
     note="Urutan sama dengan sheet Perbandingan · akun yang 0 di kedua periode disembunyikan · merah = biaya naik, hijau = biaya turun. ";
   } else {
     const NA=S.fin.months[PA.m]?.data?.ner,NB=S.fin.months[PB.m]?.data?.ner;
@@ -2610,6 +2631,9 @@ function finExport(){
         ex.push(["",g.toUpperCase(),...sums,sums.reduce((a,b)=>a+b,0)]);
         rows.forEach(a=>{const v=exM.map((m,i)=>byM[i][a.c]?.v||0);ex.push([a.c,a.n,...v,v.reduce((p,q)=>p+q,0)]);});});
       ex.push(["","JUMLAH BEBAN",...GT,GT.reduce((a,b)=>a+b,0)]);
+      {const rows=codes.filter(FIN_PEND[1]);if(rows.length){const sums=exM.map((m,i)=>rows.reduce((x,a)=>x+finPendSign(m)*(byM[i][a.c]?.v||0),0));ex.push([]);
+        ex.push(["","PENDAPATAN LAIN-LAIN (+ = menambah laba)",...sums,sums.reduce((a,b)=>a+b,0)]);
+        rows.forEach(a=>{const v=exM.map((m,i)=>finPendSign(m)*(byM[i][a.c]?.v||0));ex.push([a.c,a.n,...v,v.reduce((p,q)=>p+q,0)]);});}}
       sheet("Pengeluaran",ex,[16,42,...exM.map(()=>16),18]);}
     // Neraca
     const nM=finYearMonths("ner");
