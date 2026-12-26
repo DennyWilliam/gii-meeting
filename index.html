@@ -492,12 +492,12 @@ textarea{resize:none;}
 .tg-st{height:36px;font-weight:700;}
 .tg-st.box{width:28px;height:24px;margin-top:6px;justify-self:center;border-radius:7px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;}
 .tg-st.box:hover{border-color:#a8b0bd;}
-.tg-sheet .tg-ok{color:#16a34a;}.tg-sheet .tg-no{color:#dc2626;}.tg-sheet .tg-pr{color:#b9770e;}
+.tg-sheet .tg-st.tg-ok{color:#16a34a;}.tg-sheet .tg-st.tg-no{color:#dc2626;}.tg-sheet .tg-st.tg-pr{color:#b9770e;}
 .tg-sheet .box.tg-ok{background:#e8f6ee;border-color:#e8f6ee;}.tg-sheet .box.tg-no{background:#fdecec;border-color:#fdecec;}.tg-sheet .box.tg-pr{background:#fdf3e1;border-color:#fdf3e1;}
+.tg-sheet textarea,.tg-sheet textarea.tg-n,.tg-sheet textarea.tg-a,.tg-sheet .tg-gl textarea,.tg-hd.tg-rw,.tg-no-c,.tg-sheet .tg-st,.tg-sheet .tg-pl button,.tg-sheet .tg-pl button.p{color:#111;}
 .tg-pl{display:flex;border-top:1px solid #f1f2f5;padding:1px 10px;}
-.tg-sheet .tg-pl button{height:34px;padding:0 10px;font-size:12.5px;font-weight:500;color:#8590a2;border-radius:7px;}
+.tg-sheet .tg-pl button{height:34px;padding:0 10px;font-size:12.5px;font-weight:500;color:#111;border-radius:7px;}
 .tg-sheet .tg-pl button:hover{color:#1c2333;}
-.tg-sheet .tg-pl button.p{color:#4a90bd;}
 </style>
 </head>
 <body>
@@ -2957,10 +2957,10 @@ function buildTargetContent(ct){
   TG.box=el("div",{});ct.appendChild(TG.box);tgDraw();
   setTimeout(()=>{TG.box.querySelectorAll("textarea").forEach(tgFit);if(T.dirty)tgSave();else tgRefresh();},0);
 }
-const TG_COL=[[/^gii\s*com/i,"#ffe9d4","#9a4a10"],[/nvmee/i,"#eee6fd","#5f35a8"],[/reebit/i,"#fde4ee","#9c2a5c"],[/honey/i,"#fff3c4","#7a5a00"],[/pandaoma/i,"#dfeefd","#1d5a94"],[/^it\b/i,"#def3dc","#2c6a28"],[/mitra/i,"#d6f1f1","#12615f"]];
+const TG_COL=[[/^gii\s*com/i,"#ffe9d4","#111"],[/nvmee/i,"#eee6fd","#111"],[/reebit/i,"#fde4ee","#111"],[/honey/i,"#fff3c4","#111"],[/pandaoma/i,"#dfeefd","#111"],[/^it\b/i,"#def3dc","#111"],[/mitra/i,"#d6f1f1","#111"]];
 // Warna judul kartu: Quarter ikut nama tim, Monthly Target oranye untuk TARGET dan abu-abu untuk minggu
 function tgColor(g){
-  const O=["#ffe9d4","#9a4a10"],N=["#eceef2","#475467"];
+  const O=["#ffe9d4","#111"],N=["#eceef2","#111"];
   if(TG.tab==="r")return O;if(TG.tab==="m")return tgMain(g)?O:N;
   const x=TG_COL.find(([re])=>re.test((g.l||"").trim()));return x?[x[1],x[2]]:N;
 }
@@ -2969,9 +2969,9 @@ function tgInfo(){
   const i=TG.box.querySelector(".tg-info");if(!i)return;
   const G=tgCur(),q=TG.tab==="q",has=g=>g.r.filter(r=>r.t.trim()),R=G.flatMap(has),n=(s,L=R)=>L.filter(r=>(r.s||"")===s).length;
   const pill=(t,b,c)=>i.appendChild(el("span",{className:"tg-pill",style:{background:b,color:c}},t));i.innerHTML="";
-  if(q){pill(n("YES")+" YES","#dcf5e6","#15803d");pill(n("NO")+" NO","#fde3e3","#c22626");pill(n("")+" belum diisi","#eceef2","#5b6577");}
-  else if(TG.tab==="r")pill(R.length+" hasil kerja","#eceef2","#5b6577");
-  else{const a=R.filter(r=>!r.p),b=R.filter(r=>r.p);pill("Pekerjaan "+n("V",a)+"/"+a.length,"#eceef2","#475467");pill("Pribadi "+n("V",b)+"/"+b.length,"#e3f1fc","#256a9b");}
+  if(q){pill(n("YES")+" YES","#dcf5e6","#15803d");pill(n("NO")+" NO","#fde3e3","#c22626");pill(n("")+" belum diisi","#eceef2","#111");}
+  else if(TG.tab==="r")pill(R.length+" hasil kerja","#eceef2","#111");
+  else{const a=R.filter(r=>!r.p),b=R.filter(r=>r.p);pill("Pekerjaan "+n("V",a)+"/"+a.length,"#eceef2","#111");pill("Pribadi "+n("V",b)+"/"+b.length,"#e3f1fc","#111");}
   TG.box.querySelectorAll(".tg-cnt").forEach(c=>{const g=G[+c.dataset.c],L=has(g);c.textContent=!L.length?"":TG.tab==="r"?L.length+" hasil":q?n("YES",L)+"/"+L.length+" YES":n("V",L)+"/"+L.length+" selesai";});
 TG.box.querySelectorAll(".tg-gl").forEach((h,k)=>{const c=tgColor(G[k]);h.style.background=c[0];h.style.color=c[1];});
 }
