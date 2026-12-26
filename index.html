@@ -2733,7 +2733,7 @@ function tgNow(t){const d=new Date(),y=d.getFullYear(),m=d.getMonth();return t==
 function tgRow(o){return{t:"",...(TG.tab==="r"?{}:{s:""}),...o};}
 function tgBlank(){return{q:{[tgNow("q")]:[{l:"",r:[{t:"",s:""}]}]},m:{[tgNow("m")]:[{l:"Target bulan",r:[{t:"",s:""}]},{l:"Minggu 1",r:[{t:"",s:""}]}]},r:[{m:tgNow("m"),r:[{t:""}]}]};}
 function tgKeys(){return TG.tab==="r"?[]:Object.keys(S.tg.data[TG.tab]).sort();}
-function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;const n=tgNow(TG.tab);return TG.per[TG.tab]=k.includes(n)?n:k[k.length-1];}
+function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;return TG.per[TG.tab]=k[k.length-1];} // periode terbaru
 function tgCur(){return TG.tab==="r"?S.tg.data.r:S.tg.data[TG.tab][tgPer()];}
 function tgOpen(r){return r.t.trim()&&(r.s==="-"||r.s==="#");}
 // Pribadi selalu di bawah pekerjaan dalam tiap bagian (urutan di dalam masing-masing jenis tetap)
@@ -2778,6 +2778,7 @@ async function tgSave(){
   }
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)tgSave();else if(S.view==="target")tgRefresh();});
+window.addEventListener("focus",()=>{if(S.view==="target")tgRefresh();});
 window.addEventListener("beforeunload",e=>{if(S.tg.dirty){tgSave();e.preventDefault();e.returnValue="";}});
 
 // ── Ubah data
@@ -2845,6 +2846,48 @@ function tgDrag(h,d,gi,ri){
   h.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();tgStep(gi,ri,e.key==="ArrowUp"?-1:1);}};
 }
 
+// ── Export Excel: susunan & warna mengikuti file "Personal Target" milik Denny
+function tgExcelJs(cb){
+  if(window.ExcelJS){cb();return;}
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=cb;sc.onerror=()=>alert("Gagal menyiapkan Excel. Cek internet, lalu coba lagi.");document.head.appendChild(sc);
+}
+function tgExport(){
+  const D=JSON.parse(JSON.stringify(S.tg.data)),fill=r=>r.t.trim()||(r.a||"").trim()||(r.n||"").trim();
+  const clean=L=>L.map(g=>({...g,r:g.r.filter(fill)})).filter(g=>g.r.length);
+  const pick=o=>Object.keys(o).sort().map(k=>[k,clean(o[k])]).filter(x=>x[1].length);
+  const Q=pick(D.q),M=pick(D.m),R=clean(D.r).sort((a,b)=>a.m<b.m?-1:1);
+  if(!Q.length&&!M.length&&!R.length){alert("Belum ada isi untuk di-export.");return;}
+  tgExcelJs(async()=>{try{
+    const wb=new ExcelJS.Workbook(),th={style:"thin",color:{argb:"FF000000"}},BD={top:th,left:th,bottom:th,right:th},sol=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
+    const HEAD="FF4472C4",YEL="FFFFF2CC",GRY="FFEDEDED",BLU="FFDDEBF7";
+    const ys=[...new Set([...Q.map(x=>x[0]),...M.map(x=>x[0]),...R.map(x=>x.m)].map(k=>k.slice(0,4)))].sort(),multi=ys.length>1;
+    const perL=k=>k.includes("Q")?k.slice(5)+(multi?" "+k.slice(0,4):""):multi?Number(k.slice(5))+"/"+k.slice(0,4):Number(k.slice(5));
+    const put=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==""&&v!=null)x.value=v;x.font={name:"Calibri",size:11,bold:!!o.b,color:{argb:o.c||"FF000000"}};x.alignment={vertical:"middle",horizontal:o.h||"left",wrapText:!o.nw};x.border=BD;if(o.f)x.fill=sol(o.f);return x;};
+    const span=(ws,r1,r2,c,v,f)=>{for(let r=r1;r<=r2;r++)put(ws,r,c,r===r1?v:"",{b:1,h:"center",f});if(r2>r1)ws.mergeCells(r1,c,r2,c);};
+    const sheet=(n,heads,w)=>{const ws=wb.addWorksheet(n,{views:[{showGridLines:false,state:"frozen",ySplit:2}]});ws.getRow(1).height=20;ws.getRow(2).height=25;w.forEach((x,i)=>ws.getColumn(i+1).width=x);heads.forEach(([c,t])=>put(ws,2,c,t,{b:1,h:"center",f:HEAD,c:"FFFFFFFF",nw:1}));return ws;};
+    // Quarter
+    let ws=sheet("Quarter Target",[[2,"PERIODE"],[3,"TIM"],[4,"TARGET"],[5,""],[6,"RESULT"],[7,"ACHIEVEMENT"]],[10.7,10.7,16,49.4,12,10.3,85.4]);ws.mergeCells("D2:E2");
+    let r=3;
+    Q.forEach(([k,G],i)=>{const f=i%2?YEL:BLU,p0=r;
+      G.forEach(g=>{const g0=r;g.r.forEach(x=>{put(ws,r,4,x.t);put(ws,r,5,x.n,{h:"center"});put(ws,r,6,x.s,{b:1,h:"center",c:x.s==="YES"?"FF00863D":x.s==="NO"?"FFFF0000":0});put(ws,r,7,x.a);r++;});span(ws,g0,r-1,3,g.l,f);});
+      span(ws,p0,r-1,2,perL(k),f);});
+    // Monthly Target: tiap bulan satu blok ke samping
+    ws=sheet("Monthly Target",[],[4]);
+    M.forEach(([k,G],i)=>{const c=2+i*5;["MONTH","TASK","TARGET","STATUS"].forEach((t,j)=>put(ws,2,c+j,t,{b:1,h:"center",f:HEAD,c:"FFFFFFFF",nw:1}));[10.7,12,42,10.7,4].forEach((w,j)=>ws.getColumn(c+j).width=w);
+      let r=3;
+      G.forEach(g=>{const main=g.l.trim()==="Target bulan",f=main?YEL:GRY,g0=r,wk=/^Minggu (\d+)$/.exec(g.l.trim());let first=r,was=null;
+        const lab=()=>{if(main&&r>first)span(ws,first,r-1,c+1,was?"PERSONAL":"GII COM",f);};
+        g.r.forEach(x=>{if(main&&was!==null&&!!x.p!==was){lab();first=r;}was=!!x.p;put(ws,r,c+2,x.t,{b:main,f:x.p?BLU:0});put(ws,r,c+3,x.s,{b:main,h:"center"});r++;});
+        if(main)lab();else span(ws,g0,r-1,c+1,wk?Number(wk[1]):g.l,f);
+        span(ws,g0,r-1,c,perL(k),f);});});
+    // Monthly Result
+    ws=sheet("Monthly Result",[[2,"MONTH"],[3,"NO"],[4,"RESULT"]],[10.7,10.7,8,104.3]);
+    r=3;R.forEach(g=>{const g0=r;g.r.forEach((x,i)=>{put(ws,r,3,i+1,{b:1,h:"center",f:GRY});put(ws,r,4,x.t);r++;});span(ws,g0,r-1,2,perL(g.m),GRY);});
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    a.download=ys.join("-")+"_Personal_Target.xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  }catch(e){alert("Gagal membuat Excel: "+e.message);}});
+}
+
 // ── Tampilan
 function buildTargetTopbar(tb){
   tb.appendChild(el("span",{style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Personal"));
@@ -2855,6 +2898,7 @@ function buildTargetTopbar(tb){
   tb.append(tabs,el("div",{style:{flex:"1"}}),el("span",{id:"tg-ind",style:{fontSize:"11px",color:"#10b981",fontWeight:500,whiteSpace:"nowrap"}}));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Cmd+Z",onclick:()=>tgUndo(false)},"↩ Undo"));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Cmd+Shift+Z",onclick:()=>tgUndo(true)},"↪ Redo"));
+  tb.appendChild(el("button",{className:"ghost-btn",title:"Export semua isi Personal ke Excel",onclick:tgExport},"⬇ Excel"));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Kunci Personal, Finance & Salary di perangkat ini",onclick:async()=>{
     if(S.tg.dirty){await tgSave();if(S.tg.dirty){alert("Masih ada perubahan yang belum tersimpan. Coba lagi sebentar.");return;}}
     setSalPass("");S.tg=TG_NEW();TG.undo=[];TG.redo=[];S.fin={...S.fin,months:{},loaded:false};S.sal={...S.sal,months:{},loaded:false,needPass:true};render();}},"🔒"));
@@ -3020,7 +3064,7 @@ function render(){
   sb.appendChild(el("div",{className:"sb-lbl",style:{padding:"12px 16px 4px"}},"MENU"));
   [["finance","💰","Finance"],["salary","💵","Salary"],["sales","🏬","Offline"],["meeting","📋","Meeting"],["target","🎯","Personal"]].forEach(([v,icon,lbl])=>{
     const act=v==="meeting"?MEET_VIEWS.includes(S.view):S.view===v;
-    const b=el("button",{className:"sb-nav-btn"+(act?" active":""),onclick:()=>{S.view=v;render();}});
+    const b=el("button",{className:"sb-nav-btn"+(act?" active":""),onclick:()=>{S.view=v;if(v==="target")TG.per={};render();}});
     b.append(el("span",{className:"sb-icon"},icon),el("span",{},lbl));sb.appendChild(b);
   });
   sb.appendChild(el("div",{style:{flex:"1"}}));
