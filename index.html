@@ -2745,7 +2745,7 @@ const TG_NEW=()=>({data:null,base:null,loaded:false,loading:false,err:"",conflic
 S.tg=TG_NEW();
 const TG={tab:"m",per:{},f:"all",undo:[],redo:[],typing:null,timer:null,box:null};
 const TG_DEF={
-  q:{name:"Quarter Target",first:"Tim",cols:[["t","Target"],["n","Angka / deadline"],["s","Result"],["a","Achievement"]],w:"minmax(0,1.1fr) 120px 70px minmax(0,1.3fr)",opt:["","YES","NO"],per:"Quarter baru",add:"Tim baru",row:"Tambah target"},
+  q:{name:"Quarter Target",first:"Tim",cols:[["t","TARGET"],["n","STANDARD"],["s","RESULT"],["a","ACHIEVEMENT"]],w:"minmax(0,1.1fr) 120px 70px minmax(0,1.3fr)",opt:["","YES","NO"],per:"Quarter baru",add:"Tim baru",row:"Tambah target"},
   m:{name:"Monthly Target",first:"Bulan / minggu",cols:[["t","Target / tugas"],["s","Status"]],w:"minmax(0,1fr) 70px",opt:["","V","-","#"],per:"Bulan baru",add:"Minggu baru"},
   r:{name:"Monthly Result",first:"Bulan",cols:[["t","Hasil kerja"]],w:"minmax(0,1fr)",opt:[],add:"Bulan baru",row:"Tambah hasil"}
 };
@@ -2891,7 +2891,7 @@ function tgExport(){
     const span=(ws,r1,r2,c,v,f)=>{for(let r=r1;r<=r2;r++)put(ws,r,c,r===r1?v:"",{b:1,h:"center",f});if(r2>r1)ws.mergeCells(r1,c,r2,c);};
     const sheet=(n,heads,w)=>{const ws=wb.addWorksheet(n,{views:[{showGridLines:false,state:"frozen",ySplit:2}]});ws.getRow(1).height=20;ws.getRow(2).height=25;w.forEach((x,i)=>ws.getColumn(i+1).width=x);heads.forEach(([c,t])=>put(ws,2,c,t,{b:1,h:"center",f:HEAD,c:"FFFFFFFF",nw:1}));return ws;};
     // Quarter
-    let ws=sheet("Quarter Target",[[2,"PERIODE"],[3,"TIM"],[4,"TARGET"],[5,""],[6,"RESULT"],[7,"ACHIEVEMENT"]],[10.7,10.7,16,49.4,12,10.3,85.4]);ws.mergeCells("D2:E2");
+    let ws=sheet("Quarter Target",[[2,"PERIODE"],[3,"TIM"],[4,"TARGET"],[5,"STANDARD"],[6,"RESULT"],[7,"ACHIEVEMENT"]],[10.7,10.7,16,49.4,12,10.3,85.4]);
     let r=3;
     Q.forEach(([k,G],i)=>{const f=i%2?YEL:BLU,p0=r;
       G.forEach(g=>{const g0=r;g.r.forEach(x=>{put(ws,r,4,x.t);put(ws,r,5,x.n,{h:"center"});put(ws,r,6,x.s,{b:1,h:"center",c:x.s==="YES"?"FF00863D":x.s==="NO"?"FFFF0000":0});put(ws,r,7,x.a);r++;});span(ws,g0,r-1,3,g.l,f);});
