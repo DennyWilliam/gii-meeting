@@ -450,8 +450,8 @@ textarea{resize:none;}
 .tg-gl>span{flex:1;padding:8px 10px;line-height:20px;}
 .tg-rw{display:grid;border-bottom:1px solid #f0f1f4;background:#fff;}
 .tg-rw>*+*{border-left:1px solid #f0f1f4;}
-.tg-rw.pb{background:#e0f2fe;}
-.tg-rw.pb>*+*{border-left-color:#cde7f8;}
+.tg-rw.pb{background:#f1f8fe;}
+.tg-rw.pb>*+*{border-left-color:#e4f0fa;}
 .tg-rw:focus-within{box-shadow:inset 3px 0 0 #6366f1;}
 .tg-rw.dr{opacity:.4;}
 .tg-up{box-shadow:inset 0 2px 0 #6366f1!important;}.tg-dn{box-shadow:inset 0 -2px 0 #6366f1!important;}
@@ -471,7 +471,7 @@ textarea{resize:none;}
 .tg-sheet .tg-ok{color:#16a34a;}.tg-sheet .tg-no{color:#dc2626;}.tg-sheet .tg-pr{color:#d97706;}
 .tg-pl{display:flex;}
 .tg-sheet .tg-pl button{padding:0 12px;font-size:12px;color:#6b7280;}
-.tg-sheet .tg-pl button.p{color:#0284c7;}
+.tg-sheet .tg-pl button.p{color:#4a90bd;}
 .tg-gl button{width:26px;flex-shrink:0;}
 </style>
 </head>
@@ -2736,6 +2736,9 @@ function tgKeys(){return TG.tab==="r"?[]:Object.keys(S.tg.data[TG.tab]).sort();}
 function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;const n=tgNow(TG.tab);return TG.per[TG.tab]=k.includes(n)?n:k[k.length-1];}
 function tgCur(){return TG.tab==="r"?S.tg.data.r:S.tg.data[TG.tab][tgPer()];}
 function tgOpen(r){return r.t.trim()&&(r.s==="-"||r.s==="#");}
+// Pribadi selalu di bawah pekerjaan dalam tiap bagian (urutan di dalam masing-masing jenis tetap)
+function tgSort(g){g.r=[...g.r.filter(r=>!r.p),...g.r.filter(r=>r.p)];return g;}
+function tgSortAll(d){Object.values(d.m).forEach(L=>L.forEach(tgSort));return d;}
 function tgCarry(g){return g?g.r.filter(tgOpen).map(r=>({t:r.t,s:"",...(r.p?{p:1}:{})})):[];}
 
 // ── Simpan & muat
@@ -2744,7 +2747,7 @@ async function tgLoad(){
   if(!p){T.loading=false;render();return;}
   try{
     const d=await rpc("target_pull",{p_pass:p});
-    T.data=d?d.data:tgBlank();T.base=d?d.updated_at:null;T.loaded=true;T.err="";T.conflict=false;T.dirty=false;T.pulled=Date.now();TG.undo=[];TG.redo=[];TG.typing=null;
+    T.data=tgSortAll(d?d.data:tgBlank());T.base=d?d.updated_at:null;T.loaded=true;T.err="";T.conflict=false;T.dirty=false;T.pulled=Date.now();TG.undo=[];TG.redo=[];TG.typing=null;
   }catch(e){if(/unauthorized/.test(e.message)){setSalPass("");S.sal.needPass=true;S.sal.passErr="Kata sandi salah.";}else T.err="Gagal memuat data Personal ("+e.message+")";}
   T.loading=false;render();
 }
@@ -2754,7 +2757,7 @@ async function tgRefresh(){
   T.pulled=Date.now();const v=T.ver;
   try{const d=await rpc("target_pull",{p_pass:salPass()});
     if(!d||T!==S.tg||T.ver!==v||T.dirty||T.saving||d.updated_at===T.base)return;
-    T.data=d.data;T.base=d.updated_at;TG.undo=[];TG.redo=[];TG.typing=null;if(S.view==="target")tgDraw();
+    T.data=tgSortAll(d.data);T.base=d.updated_at;TG.undo=[];TG.redo=[];TG.typing=null;if(S.view==="target")tgDraw();
   }catch(e){}
 }
 function tgInd(txt,bad){const i=document.getElementById("tg-ind");if(i){i.textContent=txt;i.style.color=bad?"#dc2626":"#10b981";}}
@@ -2784,10 +2787,10 @@ function tgUndo(redo){
   const from=redo?TG.redo:TG.undo,to=redo?TG.undo:TG.redo;if(!S.tg.loaded||S.tg.conflict||!from.length)return;
   to.push(tgPos());const[t,p,d]=JSON.parse(from.pop());TG.tab=t;TG.per=p;S.tg.data=d;TG.typing=null;tgTouch();render();
 }
-function tgIns(gi,at,row){tgSnap();tgCur()[gi].r.splice(at,0,row);tgTouch();tgDraw(gi+"-"+at+"-t");}
-function tgDel(gi,ri){tgSnap();const g=tgCur()[gi];g.r.splice(ri,1);tgTouch();tgDraw(g.r.length?gi+"-"+Math.max(0,ri-1)+"-t":null,true);}
-function tgMove(g,i,h,j){if(g===h&&(j===i||j===i+1))return;tgSnap();const L=tgCur(),x=L[g].r.splice(i,1)[0];if(g===h&&j>i)j--;L[h].r.splice(j,0,x);tgTouch();tgDraw(h+"-"+j+"-t",true);}
-function tgStep(g,i,v){const L=tgCur(),j=i+v;if(j>=0&&j<L[g].r.length)tgMove(g,i,g,v>0?j+1:j);else if(L[g+v])tgMove(g,i,g+v,v>0?0:L[g+v].r.length);}
+function tgIns(gi,at,row){tgSnap();const g=tgCur()[gi];g.r.splice(at,0,row);tgSort(g);tgTouch();tgDraw(gi+"-"+g.r.indexOf(row)+"-t");}
+function tgDel(gi,ri){tgSnap();tgCur()[gi].r.splice(ri,1);tgTouch();tgDraw();} // kursor tidak pindah ke baris lain, supaya Backspace tidak menghapus baris lain
+function tgMove(g,i,h,j){if(g===h&&(j===i||j===i+1))return;tgSnap();const L=tgCur(),x=L[g].r.splice(i,1)[0];if(g===h&&j>i)j--;L[h].r.splice(j,0,x);tgSort(L[h]);tgTouch();tgDraw(h+"-"+L[h].r.indexOf(x)+"-t",true);}
+function tgStep(g,i,v){const L=tgCur(),j=i+v;if(j>=0&&j<L[g].r.length&&!L[g].r[j].p===!L[g].r[i].p)tgMove(g,i,g,v>0?j+1:j);else if(L[g+v])tgMove(g,i,g+v,v>0?0:L[g+v].r.length);}
 function tgHas(g){return(g.l&&TG.tab==="q"&&g.l.trim())||g.r.some(r=>r.t.trim()||(r.a||"").trim()||(r.n||"").trim());}
 function tgDelGroup(gi){
   const L=tgCur(),g=L[gi],nm=TG.tab==="r"?tgLbl(g.m):g.l||"bagian ini";
@@ -2799,13 +2802,14 @@ function tgAddGroup(){
   if(TG.tab==="r"){const k=L.map(g=>g.m).sort().pop();L.unshift({m:tgNext(k),r:[tgRow()]});tgTouch();tgDraw("0-0-t");return;}
   if(TG.tab==="q"){L.push({l:"",r:[tgRow()]});tgTouch();tgDraw((L.length-1)+"-l");return;}
   const W=L.filter(g=>/^Minggu \d/.test(g.l)),n=Math.max(0,...W.map(g=>parseInt(g.l.slice(7))||0)),z=tgCarry(W[W.length-1]);
-  L.push({l:"Minggu "+(n+1),r:[...z,tgRow()]});tgTouch();tgDraw((L.length-1)+"-"+z.length+"-t");
+  const nw=tgRow(),ng=tgSort({l:"Minggu "+(n+1),r:[...z,nw]});L.push(ng);tgTouch();tgDraw((L.length-1)+"-"+ng.r.indexOf(nw)+"-t");
 }
 function tgAddPer(){
   tgSnap();const D=S.tg.data[TG.tab],ks=tgKeys(),last=ks[ks.length-1],k=tgNext(last);
   if(TG.tab==="q")D[k]=[{l:"",r:[tgRow()]}];
-  else D[k]=[{l:"Target bulan",r:[...tgCarry(D[last].find(g=>g.l==="Target bulan")),tgRow()]},{l:"Minggu 1",r:[tgRow()]}];
-  TG.per[TG.tab]=k;tgTouch();tgDraw(TG.tab==="q"?"0-l":"0-"+(D[k][0].r.length-1)+"-t");
+  const nw=tgRow();
+  if(TG.tab==="m")D[k]=[tgSort({l:"Target bulan",r:[...tgCarry(D[last].find(g=>g.l==="Target bulan")),nw]}),{l:"Minggu 1",r:[tgRow()]}];
+  TG.per[TG.tab]=k;tgTouch();tgDraw(TG.tab==="q"?"0-l":"0-"+D[k][0].r.indexOf(nw)+"-t");
 }
 function tgDelPer(){
   const D=S.tg.data[TG.tab],k=tgPer();
@@ -2831,8 +2835,10 @@ function tgDrag(h,d,gi,ri){
     on=true;d.classList.add("dr");clr();to=null;
     const sc=box.closest(".content"),sr=sc.getBoundingClientRect();if(e.clientY<sr.top+40)sc.scrollTop-=14;else if(e.clientY>sr.bottom-40)sc.scrollTop+=14;
     const b=box.getBoundingClientRect(),x=document.elementFromPoint(b.left+b.width/2,e.clientY),t=x&&x.closest("[data-g]");if(!t||!box.contains(t))return;
-    const g=+t.dataset.g;if(t.dataset.r==null){to=[g,tgCur()[g].r.length];t.classList.add("tg-up");return;}
-    const q=t.getBoundingClientRect(),dn=e.clientY>q.top+q.height/2;to=[g,+t.dataset.r+(dn?1:0)];t.classList.add(dn?"tg-dn":"tg-up");
+    const g=+t.dataset.g,R=tgCur()[g].r,q=t.getBoundingClientRect(),nk=R.filter(r=>!r.p).length;
+    let j=t.dataset.r==null?R.length:+t.dataset.r+(e.clientY>q.top+q.height/2?1:0);
+    if(TG.tab==="m")j=tgCur()[gi].r[ri].p?Math.max(j,nk):Math.min(j,nk); // garis berhenti di batas pekerjaan / pribadi
+    to=[g,j];const u=box.querySelector('.tg-rw[data-g="'+g+'"][data-r="'+j+'"]')||box.querySelector('.tg-pl[data-g="'+g+'"]');u.classList.add("tg-up");
   };
   h.onpointerup=()=>{clr();d.classList.remove("dr");if(on&&to)tgMove(gi,ri,to[0],to[1]);on=false;to=null;};
   h.onpointercancel=()=>{clr();d.classList.remove("dr");on=false;to=null;};
@@ -2907,7 +2913,6 @@ function tgDraw(focus,end){
           const ud=e.key==="ArrowUp"||e.key==="ArrowDown",v=e.key==="ArrowUp"?-1:1;
           if(ud&&e.altKey){e.preventDefault();tgStep(gi,ri,v);}
           else if(e.key==="Enter"){e.preventDefault();tgIns(gi,ri+1,tgRow(r.p?{p:1}:{}));}
-          else if(e.key==="Backspace"&&!a.value&&c.cols.every(x=>x[0]==="s"||!r[x[0]])){e.preventDefault();tgDel(gi,ri);}
           else if(ud&&!e.shiftKey&&(v<0?a.selectionStart===0||a.offsetHeight<40:a.selectionEnd===a.value.length||a.offsetHeight<40)){const L=[...sh.querySelectorAll('.tg-rw textarea[data-k$="-'+f+'"]')],n=L[L.indexOf(a)+v];if(n){e.preventDefault();n.focus();}}
         };
         a.onpaste=e=>tgPaste(e,gi,ri,ci);
