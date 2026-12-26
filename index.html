@@ -2757,7 +2757,7 @@ function tgNow(t){const d=new Date(),y=d.getFullYear(),m=d.getMonth();return t==
 function tgRow(o){return{t:"",...(TG.tab==="r"?{}:{s:""}),...o};}
 function tgBlank(){return{q:{[tgNow("q")]:[{l:"",r:[{t:"",s:""}]}]},m:{[tgNow("m")]:[{l:"Target bulan",r:[{t:"",s:""}]},{l:"Minggu 1",r:[{t:"",s:""}]}]},r:[{m:tgNow("m"),r:[{t:""}]}]};}
 function tgKeys(){return TG.tab==="r"?[]:Object.keys(S.tg.data[TG.tab]).sort();}
-function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;return TG.per[TG.tab]=k[k.length-1];} // periode terbaru
+function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;const D=S.tg.data[TG.tab];return TG.per[TG.tab]=k.slice().reverse().find(x=>D[x].some(tgHas))||k[k.length-1];} // periode terbaru yang ada isinya
 function tgCur(){return TG.tab==="r"?S.tg.data.r:S.tg.data[TG.tab][tgPer()];}
 function tgOpen(r){return r.t.trim()&&(r.s==="-"||r.s==="#");}
 // Pribadi selalu di bawah pekerjaan dalam tiap bagian (urutan di dalam masing-masing jenis tetap)
