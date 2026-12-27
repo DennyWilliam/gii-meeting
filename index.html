@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyWorking">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <title>MyWorking — GII COMMERCE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -498,6 +503,140 @@ textarea{resize:none;}
 .tg-pl{display:flex;border-top:1px solid #f1f2f5;padding:1px 10px;}
 .tg-sheet .tg-pl button{height:34px;padding:0 10px;font-size:12.5px;font-weight:500;color:#111;border-radius:7px;}
 .tg-sheet .tg-pl button:hover{color:#1c2333;}
+/* ── Tampilan HP (layar ≤ 800px). Desktop tidak terpengaruh. ── */
+@media(max-width:800px){
+body,.shell,.main{height:100dvh;}
+body{-webkit-text-size-adjust:100%;}
+button,select,input,textarea,.sal-name,.fin-click{touch-action:manipulation;}
+.shell{flex-direction:column;}
+.main{order:1;height:auto;min-height:0;width:100%;padding-top:env(safe-area-inset-top);background:#fff;}
+/* menu pindah ke bawah */
+.sidebar{order:2;width:100%;min-width:0;height:auto;flex-direction:row;overflow:visible;flex-shrink:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
+.sidebar>*:not(.sb-nav-btn){display:none;}
+.sb-nav-btn{flex:1;min-width:0;width:auto;margin:0 1px;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;text-align:center;color:#a3b1c6;}
+.sb-nav-btn>span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.sb-icon{font-size:18px;width:auto;line-height:1.2;}
+/* baris atas: geser ke samping */
+.topbar,.topbar.tg-top{height:auto;min-height:52px;padding:8px 12px;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:#fff;border-bottom:1px solid #eef0f3;}
+.topbar::-webkit-scrollbar,.mem-chips::-webkit-scrollbar,.sl-tabs::-webkit-scrollbar{display:none;}
+.topbar>*{flex-shrink:0;}
+.topbar .tb-sep{display:none;}
+.topbar .ghost-btn,.topbar .sel-ctrl,.topbar select,.topbar .inp-date,.topbar .tg-btn{min-height:36px;}
+.topbar .mode-btn,.tg-seg .mode-btn{padding:8px 11px;font-size:13px;}
+.topbar .ghost-btn{padding:4px 12px;font-size:13px;}
+.content,.content.tg-ct{padding:14px 12px 84px;background:#f7f8fa;-webkit-overflow-scrolling:touch;}
+/* iPhone memperbesar layar sendiri kalau kolom isian di bawah 16px */
+input:not([type=checkbox]),textarea,select,.sl-cell,.sal-bi,.pt-ta,.sub-ta,.quick-ta,.add-pt-ta,.add-sub-ta,.tg-sheet textarea,.tg-sheet textarea.tg-n{font-size:16px!important;}
+/* Meeting */
+.topbar>#search-inp{order:-1;flex:0 0 170px!important;width:170px!important;min-height:36px;}
+.topbar:has(#search-inp)>.tb-lbl,.topbar:has(#search-inp)>.inp-date{order:5;}
+.mem-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px;}
+.mem-chip{flex-shrink:0;padding:8px 14px;font-size:13px;}
+.card-hdr{flex-wrap:wrap;gap:8px;}
+.card-hdr>div:last-child{flex-wrap:wrap;}
+.card-hdr .mode-btn{padding:7px 10px;font-size:12.5px;}
+.sec-tab{padding:10px 2px;font-size:12px;min-width:0;}
+.sec-body{padding:10px;}
+.pt{margin-bottom:6px;}
+.pt-main{flex-wrap:wrap;align-items:flex-start;padding:9px 10px;gap:8px;}
+.pt-main>.pt-num{margin-top:3px;}
+.pt-main>:nth-child(2){flex:1 1 calc(100% - 40px)!important;min-width:0;font-size:15px!important;}
+.pt-acts{width:100%;gap:6px;padding-left:26px;}
+.abt{padding:7px 11px;font-size:12.5px;color:#6b7280;}
+.abt.del{margin-left:auto;padding:4px 10px;font-size:20px;color:#9ca3af;}
+.sub-badge{padding:5px 10px;font-size:12px;}
+.pt-meta{font-size:11px;color:#9ca3af;flex-wrap:wrap;padding:0 10px 7px 36px;}
+.sub-prev{padding-left:36px;padding-bottom:8px;}
+.sub-list,.add-sub-box{margin-left:12px;}
+.sub-date{font-size:11px;color:#9ca3af;}
+.sub-del,.quick-del{font-size:20px;color:#9ca3af;padding:2px 8px;}
+.hint{display:none;}
+.add-pt-trig,.add-row-btn{padding:9px 14px;font-size:13px;color:#6b7280;}
+.add-pt-dr,.quick-row,.quick-acts{flex-wrap:wrap;}
+.quick-ta{flex:1 1 calc(100% - 40px);}
+.quick-acts{width:100%;}
+.btn-p,.btn-c,.save-btn,.q-apply,.q-cancel,.sl-btn,.set-save,.set-canc,.set-edit,.set-del{padding:9px 14px;font-size:13.5px;}
+/* Finance */
+.fin-k,.fin-k3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;margin-bottom:12px;}
+.fin-k3>:first-child{grid-column:1/-1;}
+.fin-kc{padding:11px 12px;}
+.fin-kv{font-size:19px;margin:4px 0 7px;}
+.fin-kv-full{font-size:15px!important;overflow-wrap:anywhere;}
+.fin-ks{gap:4px;}
+.fin-card{padding:13px 12px;margin-bottom:12px;}
+.fin-ch{align-items:flex-start;}
+.fin-seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;}
+.fin-seg button{padding:8px 11px;font-size:12.5px;white-space:nowrap;flex-shrink:0;}
+.fin-cmpbtn{padding:8px 12px;}
+.fin-t2 td,.fin-t2 th{padding-left:7px;padding-right:7px;}
+.fin-sticky th:first-child,.fin-sticky td:first-child{min-width:132px;max-width:132px;}
+.fin-ea td:first-child{padding-left:4px!important;}
+.fin-code{display:none;}
+.fin-card table.fin-t2:not(.fin-sticky) tr>:first-child:not([colspan]){position:sticky;left:0;z-index:1;background:#fff;}
+.fin-card table.fin-t2 .fin-tot>:first-child{background:#f3f4f6!important;}
+.fin-card table.fin-t2 .fin-mon>:first-child{background:#eef2ff!important;}
+.fin-card table.fin-t2 .fin-st>:first-child,.fin-card table.fin-t2 .fin-sh>:first-child{background:#fcfcfd!important;}
+/* pop up jadi panel dari bawah */
+.fin-ov{padding:0;align-items:flex-end;}
+.fin-md,.fin-md-w{width:100%!important;max-height:92dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));}
+/* Salary */
+.sal-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+.sal-kpi>div{padding:10px 12px;}
+.sal-kpi b{font-size:15px!important;overflow-wrap:anywhere;}
+.sal-g2{grid-template-columns:minmax(0,1fr)!important;}
+.sal-gt,.sal-tbl,.sal-tbl-y{font-size:12.5px;}
+.sal-gt td,.sal-gt th,.sal-tbl td,.sal-tbl th{padding:8px 6px;}
+.sal-tbl:not(.sal-gt) tr>:first-child:not([colspan]){position:sticky;left:0;z-index:1;background:#fff;max-width:150px;white-space:normal;}
+.sal-tbl .sal-total>:first-child{background:#f8fafc!important;}
+.sal-h{flex-wrap:wrap;}
+.sal-h>div{margin-left:0!important;width:100%;flex-wrap:wrap;}
+#sal-q{width:100%!important;padding:8px 10px!important;}
+.dep-dd-btn{padding:8px 12px;font-size:13px;}
+.dep-dd-panel{right:auto;left:0;}
+.dep-dd-item{padding:9px 6px;font-size:13.5px;}
+.sal-card>table{display:block;overflow-x:auto;}
+/* Offline */
+.sl-k{padding:10px 12px;}
+.sl-k b{font-size:14.5px;overflow-wrap:anywhere;}
+.sl-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px;}
+.sl-tabs button{flex-shrink:0;padding:8px 14px;font-size:13px;}
+.sl-ch{gap:10px;}
+.sl-ch span{text-align:right;}
+.sl-t{table-layout:auto;}
+.sl-t th,.sl-t td{padding:9px 8px;}
+.sl-t th.m,.sl-t td.m{position:sticky;left:0;z-index:1;background:#fff;width:auto;}
+.sl-t th.m{background:#fafbfc;}
+.sl-t tr.sum td.m{background:#1e293b;}
+.sl-gr{grid-template-columns:repeat(2,minmax(0,1fr));}.sl-grp:last-child .sl-gr{grid-template-columns:minmax(0,1fr);}
+.sl-fld{min-width:0;}.sl-fld input{padding:10px;width:100%;min-width:0;}
+/* Personal */
+.tg-bar{gap:8px;margin-bottom:12px;}
+.tg-bar h1,.tg-bar select{font-size:19px!important;}
+.tg-bar .tg-info{order:9;width:100%;}
+.tg-btn{height:38px;}.tg-btn.sq{width:38px;height:38px;}
+.tg-gl{padding-left:12px;}.tg-gl .tg-hn{margin-left:-6px;}
+.tg-sheet textarea,.tg-sheet textarea.tg-a{line-height:22px;height:40px;padding:9px 6px;}
+.tg-hn,.tg-x{height:40px;}
+.tg-st.box{width:36px;height:32px;margin-top:4px;}
+.tg-rw{padding:2px 4px;}
+.tg-m .tg-rw{grid-template-columns:24px minmax(0,1fr) 46px 32px!important;}
+.tg-r .tg-rw{grid-template-columns:24px 22px minmax(0,1fr) 32px!important;}
+.tg-q .tg-hd{display:none;}
+.tg-q .tg-rw{grid-template-columns:24px 84px minmax(0,1fr) 54px 32px!important;padding-bottom:6px;}
+.tg-q .tg-rw>.tg-hn{grid-area:1/1;}
+.tg-q .tg-rw>[data-k$="-t"]{grid-area:1/2/2/4;font-weight:600;}
+.tg-q .tg-rw>.tg-st{grid-area:1/4;height:40px;}
+.tg-q .tg-rw>.tg-x{grid-area:1/5;}
+.tg-q .tg-rw>.tg-n{grid-area:2/2;}
+.tg-q .tg-rw>.tg-a{grid-area:2/3/3/6;}
+.tg-sheet textarea.tg-n{height:32px;margin:4px 0;width:100%;}
+.tg-q textarea.tg-n{margin-left:6px;width:calc(100% - 6px);}.tg-no-c{line-height:40px;}
+.tg-pl{padding:3px 8px;}.tg-sheet .tg-pl button{height:40px;font-size:13.5px;}
+/* AI & pesan di atas menu bawah */
+.ai-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));padding:12px 16px;}
+.toast{bottom:calc(78px + env(safe-area-inset-bottom));white-space:nowrap;}
+}
+@media(max-width:640px){.ai-panel,.ai-panel.wide{height:100dvh;bottom:auto;}.ai-head{padding-top:calc(10px + env(safe-area-inset-top));}.ai-ib{padding:9px 10px;font-size:13.5px;}.ai-log{font-size:15px;}.ai-sg{font-size:14.5px;padding:12px;}.ai-go{padding:12px 16px;}}
 </style>
 </head>
 <body>
@@ -2993,7 +3132,7 @@ function tgDraw(focus,end){
     bar.append(el("button",{className:"tg-btn",title:"Hapus "+tgLbl(p),"aria-label":"Hapus "+tgLbl(p),onclick:tgDelPer},"🗑"),el("button",{className:"tg-btn pri",onclick:tgAddPer},"+ "+c.per));
   }else bar.append(el("h1",{},c.name),el("span",{className:"tg-info"}),sp(),el("button",{className:"tg-btn pri",onclick:tgAddGroup},"+ "+c.add));
   box.appendChild(bar);
-  const sh=el("div",{className:"tg-sheet"}),gt="26px "+(res?"24px ":"")+c.w+" 32px";
+  const sh=el("div",{className:"tg-sheet tg-"+TG.tab}),gt="26px "+(res?"24px ":"")+c.w+" 32px";
   if(q){const hr=el("div",{className:"tg-rw tg-hd"},[el("span",{}),...c.cols.map(x=>el("span",{style:x[0]==="s"||x[0]==="n"?{textAlign:"center"}:{}},x[1])),el("span",{})]);hr.style.gridTemplateColumns=gt;sh.appendChild(hr);}
   G.forEach((g,gi)=>{
     const lb=el("div",{className:"tg-gl","data-g":gi,"data-top":1});
@@ -3009,7 +3148,7 @@ function tgDraw(focus,end){
       c.cols.forEach(([f,cn],ci)=>{
         const key=gi+"-"+ri+"-"+f;
         if(f==="s"){d.appendChild(el("button",{className:"tg-st "+(m?"box ":"")+(TG_CL[r.s]||""),"data-k":key,title:"Klik untuk ganti","aria-label":cn+" "+TG_NM[r.s||""]+", klik untuk ganti",onclick:()=>{tgSnap();r.s=c.opt[(c.opt.indexOf(r.s||"")+1)%c.opt.length];tgTouch();tgDraw(key);}},r.s||(m?"":"–")));return;}
-        const a=tgCell(r,f,key,cn+(r.p?" (pribadi)":""),f==="t"?"Ketik di sini...":" ");if(f!=="t")a.classList.add("tg-"+f);
+        const a=tgCell(r,f,key,cn+(r.p?" (pribadi)":""),f==="t"?"Ketik di sini...":MB.matches?(f==="n"?"Standard":"Achievement"):" ");if(f!=="t")a.classList.add("tg-"+f);
         a.onkeydown=e=>{
           if(e.isComposing||e.keyCode===229)return; // sedang mengetik pinyin
           const ud=e.key==="ArrowUp"||e.key==="ArrowDown",v=e.key==="ArrowUp"?-1:1;
@@ -3034,7 +3173,18 @@ function tgDraw(focus,end){
   if(focus){const a=sh.querySelector('[data-k="'+focus+'"]');if(a){a.focus();if(a.setSelectionRange){const p=end?a.value.length:0;a.setSelectionRange(p,p);}}}
 }
 
+// HP: posisi geser dijaga supaya layar tidak loncat ke atas tiap kali digambar ulang
+const MB=matchMedia("(max-width:800px)");
+const MB_SEL=[".topbar",".content",".mem-chips",".sl-tabs"];
+function mbPos(){return[S.view,S.activeMember,S.cardSection[S.activeMember],TG.tab,S.fin.tab,S.sal.person&&1].join("|");}
+function mbSave(){if(!MB.matches)return;S._mb={v:S._mbKey,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?[e.scrollLeft,e.scrollTop]:null;})};}
+function mbRestore(){
+  const k=mbPos(),o=S._mb;S._mbKey=k;if(!MB.matches||!o||!o.v)return;
+  const same=o.v===k,sv=o.v.split("|")[0]===S.view;
+  MB_SEL.forEach((q,i)=>{const e=document.querySelector("#app "+q);if(!e||!o.p[i]||!sv)return;e.scrollLeft=o.p[i][0];if(same)e.scrollTop=o.p[i][1];});
+}
 function render(){
+  mbSave();
   const app=document.getElementById("app");app.innerHTML="";
 
   // Not loaded yet: show loading or failure state, never allow interaction
@@ -3358,6 +3508,7 @@ function render(){
   shell.append(sb,main);
   app.appendChild(shell);
   if(S.toast)app.appendChild(el("div",{className:"toast"},S.toast));
+  mbRestore();
 
   // Restore search input focus if user was typing
   if(S._searchCursor!=null){
