@@ -3288,7 +3288,7 @@ function render(){
   sb.appendChild(el("div",{className:"sb-lbl",style:{padding:"12px 16px 4px"}},"MENU"));
   [["finance","💰","Finance"],["salary","💵","Salary"],["sales","🏬","Offline"],["meeting","📋","Meeting"],["target","🎯","Personal"]].forEach(([v,icon,lbl])=>{
     const act=v==="meeting"?MEET_VIEWS.includes(S.view):S.view===v;
-    const b=el("button",{className:"sb-nav-btn"+(act?" active":""),onclick:()=>{S.view=v;if(v==="target")TG.per={};render();}});
+    const b=el("button",{className:"sb-nav-btn"+(act?" active":""),onclick:()=>{S.view=v;if(v==="target"){TG.per={};TG.tab="m";TG.typing=null;}render();}});
     b.append(el("span",{className:"sb-icon"},icon),el("span",{},lbl));sb.appendChild(b);
   });
   sb.appendChild(el("div",{style:{flex:"1"}}));
