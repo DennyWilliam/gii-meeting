@@ -457,6 +457,41 @@ textarea{resize:none;}
 .tg-btn.pri:hover{background:#334155;}
 .tg-btn.sq{width:32px;height:32px;padding:0;color:#667085;font-size:16px;line-height:1;}
 .tg-btn.end{opacity:.35;}
+/* ── Meeting (kartu per tanggal) ── */
+.mt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.mt-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid #e8eaee;border-radius:12px;padding:10px 14px;margin:-4px 0 14px;font-size:13px;color:#111;}
+.mt-f label{display:flex;align-items:center;gap:6px;}
+.mt-f input{height:34px;border:1px solid #e2e5ea;border-radius:8px;padding:0 9px;font-size:13px;color:#111;background:#fff;}
+.tg-btn.on{border-color:#6366f1;color:#3730a3;}
+.mt-c{background:#fff;border:1px solid #e8eaee;border-radius:14px;margin-bottom:14px;overflow:hidden;color:#111;}
+.mt-h{display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 16px;font-size:14px;font-weight:650;}
+.mt-h span{font-size:11.5px;font-weight:600;}
+.mt-r{display:grid;grid-template-columns:22px minmax(0,1fr) auto 32px 26px;gap:8px;align-items:start;border-top:1px solid #f1f2f5;padding:7px 10px 7px 12px;}
+.mt-r:hover{background:#f7f8fa;}
+.mt-n{font-size:12.5px;color:#667085;text-align:right;line-height:24px;}
+.mt-t{font-size:13.5px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;border-radius:6px;}
+.mt-t:hover{background:#eceef2;}
+.mt-t mark,.mt-u mark{background:#fff0a8;color:#111;border-radius:2px;}
+.mt-m{font-size:12px;color:#667085;line-height:18px;}
+.mt-u{display:flex;gap:6px;align-items:flex-start;border-left:2px solid #d8dce2;padding-left:10px;margin:4px 0;}
+.mt-u>div{flex:1;min-width:0;}
+.mt-u .mt-t{font-size:13px;line-height:21px;}
+.mt-r button{background:none;border:none;color:#a8b0bd;font-size:13px;border-radius:7px;height:24px;padding:0 4px;}
+.mt-r .mt-up{color:#111;font-size:12.5px;padding:0 7px;white-space:nowrap;}
+.mt-r .mt-up:hover{background:#e6e9ee;}
+.mt-r .mt-x{opacity:0;}.mt-r:hover .mt-x,.mt-r:focus-within .mt-x{opacity:1;}.mt-r .mt-x:hover{color:#dc2626;}
+.mt-r .mt-s{width:28px;border:1px solid #dfe3e8;background:#fff;font-weight:700;font-size:12.5px;padding:0;}
+.mt-r .mt-s:hover{border-color:#a8b0bd;}
+.mt-r .mt-s.v{background:#e8f6ee;border-color:#e8f6ee;color:#16a34a;}.mt-r .mt-s.i{background:#fdecec;border-color:#fdecec;color:#dc2626;}
+.mt-r button:focus-visible{outline:2px solid #6366f1;outline-offset:-1px;}
+.mt-r .mt-more{padding:0;font-size:12.5px;color:#4a5568;text-decoration:underline;}
+.mt-in{display:block;width:100%;border:1px solid #818cf8;border-radius:8px;background:#fff;color:#111;font-size:13.5px;line-height:22px;padding:6px 10px;outline:none;resize:none;field-sizing:content;min-height:36px;margin:2px 0;}
+.mt-r .mt-act{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px;}
+.mt-r .mt-act button{height:32px;padding:0 13px;border:1px solid #e2e5ea;border-radius:8px;background:#fff;color:#111;font-size:12.5px;font-weight:500;}
+.mt-r .mt-act .ok{background:#1e293b;border-color:#1e293b;color:#fff;}
+.mt-a{display:block;width:100%;text-align:left;background:none;border:none;border-top:1px solid #f1f2f5;height:38px;padding:0 16px;font-size:12.5px;font-weight:500;color:#111;}
+.mt-a:hover{background:#f7f8fa;}
+@media(hover:none){.mt-r .mt-x{opacity:1;}}
 /* ── Learning ── */
 .ln-s{flex:1 1 220px;max-width:420px;height:36px;border:1px solid #e2e5ea;border-radius:9px;background:#fff;padding:0 12px;font-size:13.5px;color:#111;outline:none;}
 .ln-s:focus,.ln-f input:focus,.ln-f textarea:focus{border-color:#818cf8;}
@@ -560,6 +595,13 @@ button,select,input,textarea,.sal-name,.fin-click{touch-action:manipulation;}
 .topbar.tg-top>.tg-seg{min-width:0;}.topbar.tg-top>.tg-seg .mode-btn{min-width:0;font-size:12px;letter-spacing:-.2px;padding:8px 1px;white-space:nowrap;}
 .topbar.tg-top>#tg-ind{order:9;margin-left:auto;}
 .topbar.tg-top>#ln-ind{order:9;margin-left:auto;}
+.topbar.tg-top>#save-ind{order:9;margin-left:auto;}
+.mt-bar .ln-s{flex:1 1 100%;}.mt-bar .mt-sp{display:none;}.mt-bar .tg-btn{flex:1;}
+.mt-r{grid-template-columns:20px minmax(0,1fr) 38px 30px;gap:6px;padding:9px 6px 9px 8px;}
+.mt-r>.mt-up{grid-column:2/3;grid-row:2;justify-self:start;margin-left:-7px;}
+.mt-r>.mt-s{grid-column:3;grid-row:1;}.mt-r>.mt-x{grid-column:4;grid-row:1;}
+.mt-r button{height:32px;}.mt-r .mt-s{width:36px;height:32px;}
+.mt-in{line-height:24px;}.mt-a{height:44px;font-size:13.5px;}.mt-f input{height:40px;}
 .ln-hd{display:none;}
 .ln-s{flex:1 1 100%;max-width:none;height:42px;}
 .ln-r{grid-template-columns:minmax(0,1fr) auto!important;gap:2px 10px;padding:11px 14px;}
@@ -3229,7 +3271,7 @@ function tgDraw(focus,end){
 // HP & komputer: posisi geser dijaga supaya layar tidak loncat ke atas tiap kali digambar ulang
 const MB=matchMedia("(max-width:800px)");
 const MB_SEL=[".topbar",".mem-chips",".sl-tabs"];
-function mbPos(){return[S.view,S.activeMember,S.cardSection[S.activeMember],TG.tab,LN.tab,S.fin.tab,S.sal.person&&1].join("|");}
+function mbPos(){return[S.view,S.activeMember,S.mtSec,TG.tab,LN.tab,S.fin.tab,S.sal.person&&1].join("|");}
 function mbSave(){const c=document.querySelector("#app .content");S._mb={v:S._mbKey,y:MB.matches?window.scrollY:c?c.scrollTop:0,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?e.scrollLeft:0;})};}
 function mbTop(){const t=document.querySelector("#app .topbar");if(MB.matches&&t)document.documentElement.style.setProperty("--mbt",t.offsetHeight+"px");}
 window.addEventListener("resize",mbTop);
@@ -3440,6 +3482,119 @@ function lnForm(tab,r,fill){
   return f;
 }
 
+// ── MEETING: kartu per tanggal. Format data tetap: S.data[minggu][anggota][bagian]=[poin].
+// Klik di daftar hanya menggambar ulang daftar (mtDraw), bukan seluruh halaman, supaya posisi dan kursor tidak pindah.
+const MT_COL={targets:"#ffe9d4",progress:"#dfeefd",hasil:"#def3dc",pengalaman:"#eee6fd"};
+const MT={add:null,upd:null,edit:null,more:{},filter:false,from:"",to:"",box:null};
+function mtSec(){return S.mtSec||"targets";}
+function mtReset(){MT.add=null;MT.upd=null;MT.edit=null;}
+function mtDay(iso){const d=new Date(iso);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function mtAll(sec){const mi=S.activeMember,out=[];Object.keys(S.data).forEach(wk=>(S.data[wk]?.[mi]?.[sec]||[]).forEach(p=>out.push({wk,p})));return out;}
+// Ubah satu poin; dicari lewat ID saat diklik supaya tidak memakai salinan lama. fn mengembalikan poin baru, atau null untuk hapus
+function mtPut(wk,sec,list){
+  const mi=S.activeMember,md=getMd(S.data,wk,mi),now=new Date().toISOString();
+  S.undoStack=[...S.undoStack.slice(-MAX_UNDO),S.data];S.redoStack=[];
+  S.data=setMd(S.data,wk,mi,{...md,[sec]:list,_editedAt:now,_createdAt:md._createdAt||now});scheduleSave();
+}
+function mtUpd(wk,sec,id,fn){
+  const L=getMd(S.data,wk,S.activeMember)[sec]||[],i=L.findIndex(p=>p.id===id);if(i<0)return;
+  const n=fn(L[i]);mtPut(wk,sec,n===null?L.filter((_,j)=>j!==i):L.map((p,j)=>j===i?n:p));
+}
+function mtHl(e,t){const q=(S.searchQ||"").trim().toLowerCase();if(!q){e.textContent=t;return e;}const l=t.toLowerCase();let i=0,k;while((k=l.indexOf(q,i))>=0){e.append(t.slice(i,k),el("mark",{},t.slice(k,k+q.length)));i=k+q.length;}e.append(t.slice(i));return e;}
+function mtMatch(p){
+  const q=(S.searchQ||"").trim().toLowerCase(),f=S.filterStatus||"all",d=mtDay(p.createdAt);
+  if(q&&!(p.text||"").toLowerCase().includes(q)&&!(p.subs||[]).some(s=>(s.text||"").toLowerCase().includes(q)))return false;
+  if(HAS_DONE.has(mtSec())&&f!=="all"&&(f==="open"?(p.status==="done"||p.status==="incomplete"):p.status!==f))return false;
+  return!(MT.from&&d<MT.from)&&!(MT.to&&d>MT.to);
+}
+function mtFit(a){if(window.CSS&&CSS.supports("field-sizing","content"))return;a.style.height="auto";a.style.height=Math.max(36,a.scrollHeight+2)+"px";}
+function mtInput(val,ph,label){const a=el("textarea",{className:"mt-in",rows:"1",placeholder:ph,"aria-label":label});a.value=val;setTimeout(()=>mtFit(a),0);return a;}
+// Teks yang bisa diklik lalu langsung diubah. Selesai saat Enter atau klik di tempat lain; Esc membatalkan
+function mtText(text,label,save){
+  const t=el("div",{className:"mt-t",tabindex:"0",role:"button","aria-label":label+": "+text+". Klik untuk mengubah"});mtHl(t,text);
+  const open=()=>{
+    const a=mtInput(text,"",label);let done=false;
+    const end=ok=>{if(done)return;done=true;const v=a.value.trim();if(ok&&v&&v!==text){text=v;save(v);}t.innerHTML="";mtHl(t,text);if(a.isConnected)a.replaceWith(t);};
+    a.oninput=()=>mtFit(a);a.onblur=()=>end(true);
+    a.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();end(true);}else if(e.key==="Escape")end(false);};
+    t.replaceWith(a);a.focus({preventScroll:true});a.setSelectionRange(a.value.length,a.value.length);
+  };
+  t.onclick=()=>{if(String(window.getSelection()))return;open();};
+  t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();open();}};
+  return t;
+}
+function mtAddNew(day,texts){
+  const sec=mtSec(),mi=S.activeMember,today=mtDay(new Date()),same=mtAll(sec).map(x=>x.p).filter(p=>mtDay(p.createdAt)===day);
+  let at=day===today?Date.now():Math.max(Date.parse(day+"T08:00:00"),...same.map(p=>Date.parse(p.createdAt)+1000));
+  const N=texts.map((t,i)=>({...newPt(t),createdAt:new Date(at+i).toISOString()}));
+  const wk=S.curWeek;mtPut(wk,sec,[...(getMd(S.data,wk,mi)[sec]||[]),...N]);
+}
+function mtForm(o,ph,label,save,split){ // o={text} disimpan di MT supaya tidak hilang kalau halaman digambar ulang
+  const w=el("div",{}),a=mtInput(o.text||"",ph,label),act=el("div",{className:"mt-act"}),lines=()=>a.value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const go=()=>{const v=a.value.trim();if(!v){a.focus();return;}save([v]);};
+  const sp=split?el("button",{onclick:()=>save(lines())}):null;
+  const chk=()=>{if(sp){const n=lines().length;sp.style.display=n>1?"":"none";sp.textContent="Pecah jadi "+n+" poin";}};
+  a.oninput=()=>{o.text=a.value;mtFit(a);chk();};
+  a.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();go();}else if(e.key==="Escape"){mtReset();mtDraw();}};
+  act.append(el("button",{className:"ok",onclick:go},"Simpan"),...(sp?[sp]:[]),el("button",{onclick:()=>{mtReset();mtDraw();}},"Batal"));chk();
+  w.append(a,act);w._f=a;return w;
+}
+function mtStart(k,v){mtReset();MT[k]=v;mtDraw();}
+
+function buildMeetTopbar(tb){
+  tb.classList.add("tg-top");const tabs=el("div",{className:"tg-seg"});
+  SECS.forEach(s=>tabs.appendChild(el("button",{className:"mode-btn"+(mtSec()===s.key?" active":""),onclick:()=>{S.mtSec=s.key;mtReset();render();}},s.label)));
+  const ind=el("span",{id:"save-ind"});ind.style.cssText="font-size:11px;color:#10b981;opacity:0;transition:opacity .4s;font-weight:500;white-space:nowrap;";
+  tb.append(tabs,el("div",{style:{flex:"1"}}),ind,el("button",{className:"tg-btn",title:"Cmd+Z",onclick:()=>{mtReset();undo();}},"↩︎ Undo"),el("button",{className:"tg-btn",title:"Cmd+Y",onclick:()=>{mtReset();redo();}},"↪︎ Redo"),el("button",{className:"tg-btn",title:"Export Meeting ke Excel",onclick:exportExcel},"⬇ Excel"));
+}
+function buildMeetContent(ct){
+  ct.classList.add("tg-ct");
+  const bar=el("div",{className:"mt-bar"}),s=el("input",{type:"search",className:"ln-s",placeholder:"🔍 Cari poin dan update","aria-label":"Cari poin dan update"});s.value=S.searchQ||"";
+  s.oninput=()=>{S.searchQ=s.value;mtDraw();};
+  const on=()=>(S.filterStatus||"all")!=="all"||MT.from||MT.to,fb=el("button",{className:"tg-btn"+(on()?" on":""),"aria-expanded":String(MT.filter),onclick:()=>{MT.filter=!MT.filter;render();}},on()?"Filter aktif":"Filter");
+  bar.append(s,fb,el("div",{className:"mt-sp",style:{flex:"1"}}),el("button",{className:"tg-btn pri",onclick:()=>mtStart("add",{day:mtDay(new Date()),text:""})},"+ Tambah poin"));ct.appendChild(bar);
+  if(MT.filter){
+    const p=el("div",{className:"mt-f"}),upd=()=>{fb.className="tg-btn"+(on()?" on":"");fb.textContent=on()?"Filter aktif":"Filter";mtDraw();};
+    if(HAS_DONE.has(mtSec())){const g=el("div",{className:"tg-seg"});[["all","Semua"],["done","Selesai"],["incomplete","Tidak selesai"],["open","Belum"]].forEach(([v,l])=>g.appendChild(el("button",{className:"mode-btn"+((S.filterStatus||"all")===v?" active":""),onclick:()=>{S.filterStatus=v;render();}},l)));p.appendChild(g);}
+    [["from","Dari"],["to","s/d"]].forEach(([k,l])=>{const i=el("input",{type:"date"});i.value=MT[k];i.onchange=()=>{MT[k]=i.value;upd();};p.appendChild(el("label",{},[l,i]));});
+    p.appendChild(el("button",{className:"tg-btn",onclick:()=>{S.filterStatus="all";MT.from="";MT.to="";MT.filter=false;render();}},"Hapus filter"));ct.appendChild(p);
+  }
+  MT.box=el("div",{});ct.appendChild(MT.box);mtDraw();
+}
+function mtDraw(){
+  const box=MT.box,sec=mtSec(),st=HAS_DONE.has(sec),sc=document.querySelector("#app .content"),y=sc&&!MB.matches?sc.scrollTop:0;if(!box)return;
+  const G={};mtAll(sec).filter(x=>mtMatch(x.p)).forEach(x=>{const d=mtDay(x.p.createdAt);(G[d]=G[d]||[]).push(x);});
+  if(MT.add&&!G[MT.add.day])G[MT.add.day]=[];
+  const days=Object.keys(G).sort().reverse(),fr=document.createDocumentFragment();let focus=null;
+  days.forEach(day=>{
+    const L=G[day].sort((a,b)=>a.p.createdAt<b.p.createdAt?-1:a.p.createdAt>b.p.createdAt?1:0);
+    const c=el("div",{className:"mt-c","data-day":day},el("div",{className:"mt-h",style:{background:MT_COL[sec]}},[fmtD(day+"T12:00:00"),el("span",{},st?L.filter(x=>x.p.status==="done").length+"/"+L.length+" selesai":L.length+" poin")]));
+    L.forEach(({wk,p},i)=>{
+      const r=el("div",{className:"mt-r","data-id":String(p.id)}),b=el("div",{}),U=p.subs||[],put=fn=>mtUpd(wk,sec,p.id,fn);
+      b.appendChild(mtText(p.text||"","Poin",v=>put(q=>({...q,text:v}))));
+      if(st&&p.status==="done"&&p.doneAt)b.appendChild(el("div",{className:"mt-m"},"Selesai "+fmtD(p.doneAt)));
+      if(st&&p.status==="incomplete"&&p.incompleteAt)b.appendChild(el("div",{className:"mt-m"},"Tidak selesai "+fmtD(p.incompleteAt)));
+      const hide=U.length>3&&!MT.more[p.id]&&!S.searchQ?U.length-3:0;
+      if(hide)b.appendChild(el("button",{className:"mt-more",onclick:()=>{MT.more[p.id]=true;mtDraw();}},"Lihat "+hide+" update sebelumnya"));
+      U.slice(hide).forEach(u=>b.appendChild(el("div",{className:"mt-u"},[
+        el("div",{},[mtText(u.text||"","Update",v=>put(q=>({...q,subs:q.subs.map(z=>z.id===u.id?{...z,text:v}:z)}))),el("div",{className:"mt-m"},fmtD(u.createdAt))]),
+        el("button",{className:"mt-x",title:"Hapus update","aria-label":"Hapus update",onclick:()=>{put(q=>({...q,subs:q.subs.filter(z=>z.id!==u.id)}));mtDraw();}},"×")])));
+      if(MT.upd&&MT.upd.id===p.id){const f=mtForm(MT.upd,"Tulis update, lalu Enter","Update baru",v=>{put(q=>({...q,subs:[...(q.subs||[]),newSub(v[0])]}));MT.more[p.id]=true;mtReset();mtDraw();});b.appendChild(f);focus=f._f;}
+      r.append(el("span",{className:"mt-n"},String(i+1)),b,el("button",{className:"mt-up",onclick:()=>{if(MT.upd&&MT.upd.id===p.id){mtReset();mtDraw();}else mtStart("upd",{id:p.id,text:""});}},"+ Update"));
+      if(st){const v=p.status==="done"?"V":p.status==="incomplete"?"-":"";r.appendChild(el("button",{className:"mt-s"+(v==="V"?" v":v?" i":""),title:"Klik untuk ganti: V selesai, - tidak selesai","aria-label":"Status "+(v==="V"?"selesai":v?"tidak selesai":"belum")+", klik untuk ganti",onclick:()=>{
+        put(q=>{const now=new Date().toISOString(),n=q.status==="done"?"incomplete":q.status==="incomplete"?null:"done";return{...q,status:n,doneAt:n==="done"?now:null,incompleteAt:n==="incomplete"?now:null};});mtDraw();}},v));}
+      else r.appendChild(el("span",{className:"mt-s0"}));
+      r.appendChild(el("button",{className:"mt-x",title:"Hapus poin","aria-label":"Hapus poin",onclick:()=>{put(()=>null);showToast("Poin dihapus. Klik Undo untuk membatalkan");}},"×"));c.appendChild(r);
+    });
+    if(MT.add&&MT.add.day===day){const f=mtForm(MT.add,"Tulis poin, lalu Enter","Poin baru",v=>{mtAddNew(day,v);MT.add={day,text:""};mtDraw();},true),r=el("div",{className:"mt-r"},[el("span",{className:"mt-n"},String(L.length+1)),f]);c.appendChild(r);focus=f._f;}
+    else c.appendChild(el("button",{className:"mt-a",onclick:()=>mtStart("add",{day,text:""})},"+ Tambah poin"));
+    fr.appendChild(c);
+  });
+  if(!days.length)fr.appendChild(el("div",{className:"ln-0"},mtAll(sec).length?"Tidak ada poin yang cocok.":"Belum ada poin. Klik + Tambah poin untuk mulai."));
+  box.replaceChildren(fr);if(sc&&!MB.matches)sc.scrollTop=y;
+  if(focus){const go=()=>{if(!focus.isConnected)return;focus.focus({preventScroll:true});focus.setSelectionRange(focus.value.length,focus.value.length);focus.closest(".mt-r").scrollIntoView({block:"nearest"});};if(focus.isConnected)go();else setTimeout(go,0);}
+}
+
 function render(){
   mbSave();
   const app=document.getElementById("app");app.innerHTML="";
@@ -3541,63 +3696,7 @@ function render(){
   const topbar=el("div",{className:"topbar"});
 
   if(S.view==="meeting"){
-    // Date range
-    topbar.appendChild(el("span",{className:"tb-lbl"},"Dari"));
-    const df=el("input",{type:"date",className:"inp-date"});
-    df.value=S.meetFrom||"";
-    df.onfocus=e=>e.target.style.borderColor="#6366f1";df.onblur=e=>e.target.style.borderColor="#e5e7eb";
-    df.oninput=e=>{S.meetFrom=e.target.value;const m=weeks.find(w=>w>=e.target.value)||weeks[0];if(m){S.curWeek=m;S.activeMember=0;}render();};
-    topbar.appendChild(df);
-    topbar.appendChild(el("span",{className:"tb-lbl"},"s/d"));
-    const dt=el("input",{type:"date",className:"inp-date"});
-    dt.value=S.meetTo||"";
-    dt.onfocus=e=>e.target.style.borderColor="#6366f1";dt.onblur=e=>e.target.style.borderColor="#e5e7eb";
-    dt.oninput=e=>{S.meetTo=e.target.value;render();};
-    topbar.appendChild(dt);
-    topbar.appendChild(el("div",{className:"tb-sep"}));
-
-    // Search — fix focus loss: use id to restore focus after render
-    const si=el("input",{type:"text"});
-    si.id="search-inp";
-    si.placeholder="🔍 Cari...";si.value=S.searchQ||"";
-    si.style.cssText="flex:1;min-width:0;max-width:180px;border:1px solid #e5e7eb;border-radius:6px;padding:4px 9px;font-size:12px;color:#374151;background:#fafafa;";
-    si.onfocus=e=>e.target.style.borderColor="#6366f1";
-    si.onblur=e=>e.target.style.borderColor="#e5e7eb";
-    si.oninput=e=>{
-      S.searchQ=e.target.value;
-      S._searchCursor=e.target.selectionStart;
-      render();
-    };
-    topbar.appendChild(si);
-
-    // Filter status buttons
-    [["all","Semua","#6b7280","#f0f0f0"],["done","● Done","#16a34a","#86efac"],["incomplete","● Inc","#ef4444","#fca5a5"],["open","● Open","#6b7280","#e5e7eb"]].forEach(([val,lbl,color,border])=>{
-      const b=el("button",{onclick:()=>{S.filterStatus=val;render();}});
-      const on=S.filterStatus===val;
-      b.style.cssText=`background:${on?"#f9fafb":"none"};border:1px solid ${on?border:"#f0f0f0"};color:${on?color:"#9ca3af"};border-radius:6px;padding:3px 8px;font-size:11px;font-weight:${on?600:400};white-space:nowrap;`;
-      b.textContent=lbl;topbar.appendChild(b);
-    });
-
-    topbar.appendChild(el("div",{className:"tb-sep"}));
-
-    // Undo / Redo / CSV on right
-    const rside=el("div",{style:{marginLeft:"auto",display:"flex",alignItems:"center",gap:"5px"}});
-    const undoB=el("button",{onclick:undo,title:"Ctrl+Z"});
-    undoB.style.cssText=`background:${S.undoStack.length?"#fff7ed":"none"};border:1px solid ${S.undoStack.length?"#fed7aa":"#f0f0f0"};color:${S.undoStack.length?"#ea580c":"#9ca3af"};border-radius:6px;padding:4px 9px;font-size:12px;display:flex;align-items:center;gap:3px;`;
-    undoB.appendChild(document.createTextNode("↩︎ Undo"));
-    if(S.undoStack.length)undoB.appendChild(el("span",{style:{fontSize:"9px",background:"#fed7aa",color:"#ea580c",borderRadius:"8px",padding:"1px 4px",fontWeight:700}},String(S.undoStack.length)));
-    const redoB=el("button",{onclick:redo,title:"Ctrl+Y"});
-    redoB.style.cssText=`background:${S.redoStack.length?"#f0fdf4":"none"};border:1px solid ${S.redoStack.length?"#86efac":"#f0f0f0"};color:${S.redoStack.length?"#16a34a":"#9ca3af"};border-radius:6px;padding:4px 9px;font-size:12px;display:flex;align-items:center;gap:3px;`;
-    redoB.appendChild(document.createTextNode("↪︎ Redo"));
-    if(S.redoStack.length)redoB.appendChild(el("span",{style:{fontSize:"9px",background:"#86efac",color:"#16a34a",borderRadius:"8px",padding:"1px 4px",fontWeight:700}},String(S.redoStack.length)));
-    const csvB=el("button",{onclick:exportExcel});
-    csvB.style.cssText="background:none;border:1px solid #f0f0f0;color:#9ca3af;border-radius:6px;padding:4px 9px;font-size:12px;";
-    csvB.textContent="↓ Excel";
-    const saveInd=el("div",{id:"save-ind"});
-    saveInd.style.cssText="font-size:11px;color:#10b981;opacity:0;transition:opacity 0.4s;font-weight:500;white-space:nowrap;";
-    rside.append(undoB,redoB,csvB,saveInd);
-    topbar.appendChild(rside);
-
+    buildMeetTopbar(topbar);
   } else if(S.view==="dashboard"){
     topbar.append(el("span",{className:"tb-lbl"},"Minggu:"),mkSel(selDash,weeks.map(w=>[w,weekLabel(w)+(w===getCurWeek()?" ← sekarang":"")]),e=>{S.dashWeek=e.target.value;render();}));
     const pdfBtn=el("button",{className:"ghost-btn"+(S.showPdfPanel?" on":""),onclick:()=>{S.showPdfPanel=!S.showPdfPanel;render();}});
@@ -3634,7 +3733,7 @@ function render(){
     S.members.forEach((m,i)=>{
       const md=S.data?.[curWeek]?.[i]||{};
       const filled=SECS.some(s=>(md[s.key]||[]).length>0);
-      const c=el("button",{className:"mem-chip"+(S.activeMember===i?" active":""),onclick:()=>{S.activeMember=i;render();}});
+      const c=el("button",{className:"mem-chip"+(S.activeMember===i?" active":""),title:filled?"Sudah mengisi minggu ini":"Belum mengisi minggu ini",onclick:()=>{S.activeMember=i;mtReset();render();}});
       const dot=el("span",{className:"sb-dot"});dot.style.background=filled?"#22c55e":"#cbd5e1";
       c.append(dot,el("span",{},m));chips.appendChild(c);
     });
@@ -3661,14 +3760,7 @@ function render(){
 
   // ── MEETING
   if(S.view==="meeting"){
-    const twoCol=el("div",{className:"two-col"});
-    twoCol.style.gridTemplateColumns="1fr";
-    const lc=el("div",{});
-    lc.appendChild(buildCurrentCard(curWeek,S.activeMember,S.data,persist));
-    const sr=el("div",{className:"save-row"});
-    sr.appendChild(el("button",{className:"save-btn",onclick:()=>showToast(`${S.members[S.activeMember]} tersimpan ✓`)},"Simpan ✓"));
-    lc.appendChild(sr);twoCol.appendChild(lc);
-    content.appendChild(twoCol);
+    buildMeetContent(content);
   }
 
   // ── DASHBOARD
