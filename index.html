@@ -527,6 +527,7 @@ button,select,input,textarea,.sal-name,.fin-click{touch-action:manipulation;}
 .topbar>.mb-hide,.topbar>.mb-t:not(:only-child),.topbar .chip-ind{display:none;}
 .topbar>.mb-full,.topbar.tg-top>.tg-seg{flex:1 1 100%;}
 .topbar.tg-top>.tg-seg .mode-btn,.topbar>.mb-full .mode-btn{flex:1;padding-left:4px;padding-right:4px;}
+.topbar.tg-top>.tg-seg{min-width:0;}.topbar.tg-top>.tg-seg .mode-btn{min-width:0;font-size:12px;letter-spacing:-.2px;padding:8px 1px;white-space:nowrap;}
 .topbar.tg-top>#tg-ind{order:9;margin-left:auto;}
 .topbar .ghost-btn,.topbar .sel-ctrl,.topbar select,.topbar .inp-date,.topbar .tg-btn{min-height:36px;}
 .topbar .mode-btn,.tg-seg .mode-btn{padding:8px 11px;font-size:13px;}
@@ -629,7 +630,7 @@ input:not([type=checkbox]),textarea,select,.sl-cell,.sal-bi,.pt-ta,.sub-ta,.quic
 .tg-rw{padding:2px 4px;}
 .tg-m .tg-rw{grid-template-columns:24px minmax(0,1fr) 46px 32px!important;}
 .tg-r .tg-rw{grid-template-columns:24px 22px minmax(0,1fr) 32px!important;}
-.tg-q .tg-hd{display:none;}
+.tg-q .tg-hd{display:none;}.tg-q textarea.tg-n::placeholder{font-size:12.5px;}
 .tg-q .tg-rw{grid-template-columns:24px 84px minmax(0,1fr) 54px 32px!important;padding-bottom:6px;}
 .tg-q .tg-rw>.tg-hn{grid-area:1/1;}
 .tg-q .tg-rw>[data-k$="-t"]{grid-area:1/2/2/4;font-weight:600;}
@@ -2893,17 +2894,19 @@ const TG_NEW=()=>({data:null,base:null,loaded:false,loading:false,err:"",conflic
 S.tg=TG_NEW();
 const TG={tab:"m",per:{},f:"all",undo:[],redo:[],typing:null,timer:null,box:null};
 const TG_DEF={
+  y:{name:"Yearly Target",first:"Tim",cols:[["t","TARGET"],["n","STANDARD"],["s","RESULT"],["a","ACHIEVEMENT"]],w:"minmax(0,1.1fr) 120px 70px minmax(0,1.3fr)",opt:["","YES","NO"],per:"Tahun baru",add:"Tim baru",row:"Tambah target"},
   q:{name:"Quarter Target",first:"Tim",cols:[["t","TARGET"],["n","STANDARD"],["s","RESULT"],["a","ACHIEVEMENT"]],w:"minmax(0,1.1fr) 120px 70px minmax(0,1.3fr)",opt:["","YES","NO"],per:"Quarter baru",add:"Tim baru",row:"Tambah target"},
   m:{name:"Monthly Target",first:"Bulan / minggu",cols:[["t","Target / tugas"],["s","Status"]],w:"minmax(0,1fr) 70px",opt:["","V","-","#"],per:"Bulan baru",add:"Minggu baru"},
   r:{name:"Monthly Result",first:"Bulan",cols:[["t","Hasil kerja"]],w:"minmax(0,1fr)",opt:[],add:"Bulan baru",row:"Tambah hasil"}
 };
 const TG_CL={V:"tg-ok",YES:"tg-ok","-":"tg-no",NO:"tg-no","#":"tg-pr"};
 const TG_NM={"":"kosong",V:"selesai","-":"tidak selesai","#":"on progress",YES:"YES",NO:"NO"};
-function tgLbl(k){return k.includes("Q")?k.slice(5)+" "+k.slice(0,4):salMonthLbl(k);}
-function tgNext(k){let y=+k.slice(0,4);if(k.includes("Q")){const q=+k[6];return q<4?y+"-Q"+(q+1):(y+1)+"-Q1";}const m=+k.slice(5);return m<12?y+"-"+String(m+1).padStart(2,"0"):(y+1)+"-01";}
-function tgNow(t){const d=new Date(),y=d.getFullYear(),m=d.getMonth();return t==="q"?y+"-Q"+(Math.floor(m/3)+1):y+"-"+String(m+1).padStart(2,"0");}
+const tgIsQ=()=>TG.tab==="q"||TG.tab==="y"; // Yearly dan Quarter memakai struktur yang sama
+function tgLbl(k){return k.length===4?k:k.includes("Q")?k.slice(5)+" "+k.slice(0,4):salMonthLbl(k);}
+function tgNext(k){let y=+k.slice(0,4);if(k.length===4)return String(y+1);if(k.includes("Q")){const q=+k[6];return q<4?y+"-Q"+(q+1):(y+1)+"-Q1";}const m=+k.slice(5);return m<12?y+"-"+String(m+1).padStart(2,"0"):(y+1)+"-01";}
+function tgNow(t){const d=new Date(),y=d.getFullYear(),m=d.getMonth();return t==="y"?String(y):t==="q"?y+"-Q"+(Math.floor(m/3)+1):y+"-"+String(m+1).padStart(2,"0");}
 function tgRow(o){return{t:"",...(TG.tab==="r"?{}:{s:""}),...o};}
-function tgBlank(){return{q:{[tgNow("q")]:[{l:"",r:[{t:"",s:""}]}]},m:{[tgNow("m")]:[{l:"TARGET",r:[{t:"",s:""}]},{l:"Minggu 1",r:[{t:"",s:""}]}]},r:[{m:tgNow("m"),r:[{t:""}]}]};}
+function tgBlank(){return{y:{[tgNow("y")]:[{l:"",r:[{t:"",s:""}]}]},q:{[tgNow("q")]:[{l:"",r:[{t:"",s:""}]}]},m:{[tgNow("m")]:[{l:"TARGET",r:[{t:"",s:""}]},{l:"Minggu 1",r:[{t:"",s:""}]}]},r:[{m:tgNow("m"),r:[{t:""}]}]};}
 function tgKeys(){return TG.tab==="r"?[]:Object.keys(S.tg.data[TG.tab]).sort();}
 function tgPer(){const k=tgKeys(),p=TG.per[TG.tab];if(k.includes(p))return p;const D=S.tg.data[TG.tab];return TG.per[TG.tab]=k.slice().reverse().find(x=>D[x].some(tgHas))||k[k.length-1];} // periode terbaru yang ada isinya
 function tgCur(){return TG.tab==="r"?S.tg.data.r:S.tg.data[TG.tab][tgPer()];}
@@ -2911,7 +2914,7 @@ function tgOpen(r){return r.t.trim()&&(r.s==="-"||r.s==="#");}
 // Pribadi selalu di bawah pekerjaan dalam tiap bagian (urutan di dalam masing-masing jenis tetap)
 function tgSort(g){g.r=[...g.r.filter(r=>!r.p),...g.r.filter(r=>r.p)];return g;}
 function tgMain(g){return /^target( bulan)?$/i.test((g.l||"").trim());}
-function tgSortAll(d){Object.values(d.m).forEach(L=>L.forEach(g=>{if(tgMain(g))g.l="TARGET";tgSort(g);}));return d;}
+function tgSortAll(d){if(!d.y||!Object.keys(d.y).length){const k=Object.keys(d.q).sort().pop();d.y={[k?k.slice(0,4):tgNow("y")]:[{l:"",r:[{t:"",s:""}]}]};}Object.values(d.m).forEach(L=>L.forEach(g=>{if(tgMain(g))g.l="TARGET";tgSort(g);}));return d;}
 function tgCarry(g){return g?g.r.filter(tgOpen).map(r=>({t:r.t,s:"",...(r.p?{p:1}:{})})):[];}
 
 // ── Simpan & muat
@@ -2966,7 +2969,7 @@ function tgIns(gi,at,row){tgSnap();const g=tgCur()[gi];g.r.splice(at,0,row);tgSo
 function tgDel(gi,ri){tgSnap();tgCur()[gi].r.splice(ri,1);tgTouch();tgDraw();} // kursor tidak pindah ke baris lain, supaya Backspace tidak menghapus baris lain
 function tgMove(g,i,h,j){if(g===h&&(j===i||j===i+1))return;tgSnap();const L=tgCur(),x=L[g].r.splice(i,1)[0];if(g===h&&j>i)j--;L[h].r.splice(j,0,x);tgSort(L[h]);tgTouch();tgDraw(h+"-"+L[h].r.indexOf(x)+"-t",true);}
 function tgStep(g,i,v){const L=tgCur(),j=i+v;if(j>=0&&j<L[g].r.length&&!L[g].r[j].p===!L[g].r[i].p)tgMove(g,i,g,v>0?j+1:j);else if(L[g+v])tgMove(g,i,g+v,v>0?0:L[g+v].r.length);}
-function tgHas(g){return(g.l&&TG.tab==="q"&&g.l.trim())||g.r.some(r=>r.t.trim()||(r.a||"").trim()||(r.n||"").trim());}
+function tgHas(g){return(g.l&&tgIsQ()&&g.l.trim())||g.r.some(r=>r.t.trim()||(r.a||"").trim()||(r.n||"").trim());}
 function tgDelGroup(gi){
   const L=tgCur(),g=L[gi],nm=TG.tab==="r"?tgLbl(g.m):g.l||"bagian ini";
   if(tgHas(g)&&!window.confirm("Hapus "+nm+" beserta semua isinya?"))return;
@@ -2975,16 +2978,16 @@ function tgDelGroup(gi){
 function tgAddGroup(){
   tgSnap();const L=tgCur();
   if(TG.tab==="r"){const k=L.map(g=>g.m).sort().pop();L.unshift({m:tgNext(k),r:[tgRow()]});tgTouch();tgDraw("0-0-t");return;}
-  if(TG.tab==="q"){L.push({l:"",r:[tgRow()]});tgTouch();tgDraw((L.length-1)+"-l");return;}
+  if(tgIsQ()){L.push({l:"",r:[tgRow()]});tgTouch();tgDraw((L.length-1)+"-l");return;}
   const W=L.filter(g=>/^Minggu \d/i.test(g.l)),n=Math.max(0,...W.map(g=>parseInt(g.l.slice(7))||0)),z=tgCarry(W[W.length-1]);
   const nw=tgRow(),ng=tgSort({l:"Minggu "+(n+1),r:[...z,nw]});L.push(ng);tgTouch();tgDraw((L.length-1)+"-"+ng.r.indexOf(nw)+"-t");
 }
 function tgAddPer(){
   tgSnap();const D=S.tg.data[TG.tab],ks=tgKeys(),last=ks[ks.length-1],k=tgNext(last);
-  if(TG.tab==="q")D[k]=[{l:"",r:[tgRow()]}];
+  if(tgIsQ())D[k]=[{l:"",r:[tgRow()]}];
   const nw=tgRow();
   if(TG.tab==="m")D[k]=[tgSort({l:"TARGET",r:[...tgCarry(D[last].find(tgMain)),nw]}),{l:"Minggu 1",r:[tgRow()]}];
-  TG.per[TG.tab]=k;tgTouch();tgDraw(TG.tab==="q"?"0-l":"0-"+D[k][0].r.indexOf(nw)+"-t");
+  TG.per[TG.tab]=k;tgTouch();tgDraw(tgIsQ()?"0-l":"0-"+D[k][0].r.indexOf(nw)+"-t");
 }
 function tgDelPer(){
   const D=S.tg.data[TG.tab],k=tgPer();
@@ -3046,22 +3049,24 @@ function tgExport(){
   const D=JSON.parse(JSON.stringify(S.tg.data)),fill=r=>r.t.trim()||(r.a||"").trim()||(r.n||"").trim();
   const clean=L=>L.map(g=>({...g,r:g.r.filter(fill)})).filter(g=>g.r.length);
   const pick=o=>Object.keys(o).sort().map(k=>[k,clean(o[k])]).filter(x=>x[1].length);
-  const Q=pick(D.q),M=pick(D.m),R=clean(D.r).sort((a,b)=>a.m<b.m?-1:1);
-  if(!Q.length&&!M.length&&!R.length){alert("Belum ada isi untuk di-export.");return;}
+  const Y=pick(D.y||{}),Q=pick(D.q),M=pick(D.m),R=clean(D.r).sort((a,b)=>a.m<b.m?-1:1);
+  if(!Y.length&&!Q.length&&!M.length&&!R.length){alert("Belum ada isi untuk di-export.");return;}
   tgExcelJs(async()=>{try{
     const wb=new ExcelJS.Workbook(),th={style:"thin",color:{argb:"FF000000"}},BD={top:th,left:th,bottom:th,right:th},sol=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
     const HEAD="FF4472C4",YEL="FFFFF2CC",GRY="FFEDEDED",BLU="FFDDEBF7";
-    const ys=[...new Set([...Q.map(x=>x[0]),...M.map(x=>x[0]),...R.map(x=>x.m)].map(k=>k.slice(0,4)))].sort(),multi=ys.length>1;
-    const perL=k=>k.includes("Q")?k.slice(5)+(multi?" "+k.slice(0,4):""):multi?Number(k.slice(5))+"/"+k.slice(0,4):Number(k.slice(5));
+    const ys=[...new Set([...Y.map(x=>x[0]),...Q.map(x=>x[0]),...M.map(x=>x[0]),...R.map(x=>x.m)].map(k=>k.slice(0,4)))].sort(),multi=ys.length>1;
+    const perL=k=>k.length===4?Number(k):k.includes("Q")?k.slice(5)+(multi?" "+k.slice(0,4):""):multi?Number(k.slice(5))+"/"+k.slice(0,4):Number(k.slice(5));
     const put=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==""&&v!=null)x.value=v;x.font={name:"Calibri",size:11,bold:!!o.b,color:{argb:o.c||"FF000000"}};x.alignment={vertical:"middle",horizontal:o.h||"left",wrapText:!o.nw};x.border=BD;if(o.f)x.fill=sol(o.f);return x;};
     const span=(ws,r1,r2,c,v,f)=>{for(let r=r1;r<=r2;r++)put(ws,r,c,r===r1?v:"",{b:1,h:"center",f});if(r2>r1)ws.mergeCells(r1,c,r2,c);};
     const sheet=(n,heads,w)=>{const ws=wb.addWorksheet(n,{views:[{showGridLines:false,state:"frozen",ySplit:2}]});ws.getRow(1).height=20;ws.getRow(2).height=25;w.forEach((x,i)=>ws.getColumn(i+1).width=x);heads.forEach(([c,t])=>put(ws,2,c,t,{b:1,h:"center",f:HEAD,c:"FFFFFFFF",nw:1}));return ws;};
-    // Quarter
-    let ws=sheet("Quarter Target",[[2,"PERIODE"],[3,"TIM"],[4,"TARGET"],[5,"STANDARD"],[6,"RESULT"],[7,"ACHIEVEMENT"]],[10.7,10.7,16,49.4,12,10.3,85.4]);
-    let r=3;
-    Q.forEach(([k,G],i)=>{const f=i%2?YEL:BLU,p0=r;
+    // Yearly & Quarter
+    let ws,r;
+    [["Yearly Target",Y],["Quarter Target",Q]].forEach(([nm,P])=>{
+    ws=sheet(nm,[[2,"PERIODE"],[3,"TIM"],[4,"TARGET"],[5,"STANDARD"],[6,"RESULT"],[7,"ACHIEVEMENT"]],[10.7,10.7,16,49.4,12,10.3,85.4]);
+    r=3;
+    P.forEach(([k,G],i)=>{const f=i%2?YEL:BLU,p0=r;
       G.forEach(g=>{const g0=r;g.r.forEach(x=>{put(ws,r,4,x.t);put(ws,r,5,x.n,{h:"center"});put(ws,r,6,x.s,{b:1,h:"center",c:x.s==="YES"?"FF00863D":x.s==="NO"?"FFFF0000":0});put(ws,r,7,x.a);r++;});span(ws,g0,r-1,3,g.l,f);});
-      span(ws,p0,r-1,2,perL(k),f);});
+      span(ws,p0,r-1,2,perL(k),f);});});
     // Monthly Target: tiap bulan satu blok ke samping
     ws=sheet("Monthly Target",[],[4]);
     M.forEach(([k,G],i)=>{const c=2+i*5;["MONTH","TASK","TARGET","STATUS"].forEach((t,j)=>put(ws,2,c+j,t,{b:1,h:"center",f:HEAD,c:"FFFFFFFF",nw:1}));[10.7,12,42,10.7,4].forEach((w,j)=>ws.getColumn(c+j).width=w);
@@ -3114,7 +3119,7 @@ function tgColor(g){
 function tgFit(a){const h=a.classList.contains("tg-n")?28:36;a.style.height=h+"px";if(a.scrollHeight>h)a.style.height=a.scrollHeight+"px";}
 function tgInfo(){
   const i=TG.box.querySelector(".tg-info");if(!i)return;
-  const G=tgCur(),q=TG.tab==="q",has=g=>g.r.filter(r=>r.t.trim()),R=G.flatMap(has),n=(s,L=R)=>L.filter(r=>(r.s||"")===s).length;
+  const G=tgCur(),q=tgIsQ(),has=g=>g.r.filter(r=>r.t.trim()),R=G.flatMap(has),n=(s,L=R)=>L.filter(r=>(r.s||"")===s).length;
   const pill=(t,b,c)=>i.appendChild(el("span",{className:"tg-pill",style:{background:b,color:c}},t));i.innerHTML="";
   if(q){pill(n("YES")+" YES","#dcf5e6","#15803d");pill(n("NO")+" NO","#fde3e3","#c22626");pill(n("")+" belum diisi","#eceef2","#111");}
   else if(TG.tab==="r")pill(R.length+" hasil kerja","#eceef2","#111");
@@ -3129,7 +3134,7 @@ function tgCell(o,f,key,label,ph){
   return a;
 }
 function tgDraw(focus,end){
-  const box=TG.box,c=TG_DEF[TG.tab],G=tgCur(),m=TG.tab==="m",q=TG.tab==="q",res=TG.tab==="r";box.innerHTML="";
+  const box=TG.box,c=TG_DEF[TG.tab],G=tgCur(),m=TG.tab==="m",q=tgIsQ(),res=TG.tab==="r";box.innerHTML="";
   const bar=el("div",{className:"tg-bar"}),sp=()=>el("div",{style:{flex:"1"}});
   if(c.per){
     const p=tgPer(),K=tgKeys(),at=K.indexOf(p),go=k=>{TG.per[TG.tab]=k;TG.typing=null;tgDraw();};
@@ -3140,7 +3145,7 @@ function tgDraw(focus,end){
     bar.append(el("button",{className:"tg-btn",title:"Hapus "+tgLbl(p),"aria-label":"Hapus "+tgLbl(p),onclick:tgDelPer},"🗑"),el("button",{className:"tg-btn pri",onclick:tgAddPer},"+ "+c.per));
   }else bar.append(el("h1",{},c.name),el("span",{className:"tg-info"}),sp(),el("button",{className:"tg-btn pri",onclick:tgAddGroup},"+ "+c.add));
   box.appendChild(bar);
-  const sh=el("div",{className:"tg-sheet tg-"+TG.tab}),gt="26px "+(res?"24px ":"")+c.w+" 32px";
+  const sh=el("div",{className:"tg-sheet tg-"+(q?"q":TG.tab)}),gt="26px "+(res?"24px ":"")+c.w+" 32px";
   if(q){const hr=el("div",{className:"tg-rw tg-hd"},[el("span",{}),...c.cols.map(x=>el("span",{style:x[0]==="s"||x[0]==="n"?{textAlign:"center"}:{}},x[1])),el("span",{})]);hr.style.gridTemplateColumns=gt;sh.appendChild(hr);}
   G.forEach((g,gi)=>{
     const lb=el("div",{className:"tg-gl","data-g":gi,"data-top":1});
