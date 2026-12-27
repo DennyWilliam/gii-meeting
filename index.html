@@ -505,26 +505,33 @@ textarea{resize:none;}
 .tg-sheet .tg-pl button:hover{color:#1c2333;}
 /* ── Tampilan HP (layar ≤ 800px). Desktop tidak terpengaruh. ── */
 @media(max-width:800px){
-body,.shell,.main{height:100dvh;}
-body{-webkit-text-size-adjust:100%;}
+/* iOS 26 memburamkan bagian atas app Home Screen kecuali halaman yang bergeser dan ada baris solid position:fixed di tepi atas */
+html{background:#f7f8fa;}
+body{height:auto;min-height:100dvh;overflow:visible;-webkit-text-size-adjust:100%;}
+.shell,.main{display:block;height:auto;overflow:visible;}
 button,select,input,textarea,.sal-name,.fin-click{touch-action:manipulation;}
-.shell{flex-direction:column;}
-.main{order:1;height:auto;min-height:0;width:100%;padding-top:env(safe-area-inset-top);background:#fff;}
+.main{width:100%;overflow-x:clip;}
 /* menu pindah ke bawah */
-.sidebar{order:2;width:100%;min-width:0;height:auto;flex-direction:row;overflow:visible;flex-shrink:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
+.sidebar{position:fixed;left:0;right:0;bottom:0;z-index:60;width:100%;min-width:0;height:auto;flex-direction:row;overflow:visible;flex-shrink:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
 .sidebar>*:not(.sb-nav-btn){display:none;}
 .sb-nav-btn{flex:1;min-width:0;width:auto;margin:0 1px;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;text-align:center;color:#a3b1c6;}
 .sb-nav-btn>span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .sb-icon{font-size:18px;width:auto;line-height:1.2;}
 /* baris atas: geser ke samping */
-.topbar,.topbar.tg-top{height:auto;min-height:52px;padding:8px 12px;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:#fff;border-bottom:1px solid #eef0f3;}
+.topbar,.topbar.tg-top{position:fixed;top:0;left:0;right:0;z-index:60;height:auto;min-height:54px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:#fff;border-bottom:1px solid #eef0f3;}
 .topbar::-webkit-scrollbar,.mem-chips::-webkit-scrollbar,.sl-tabs::-webkit-scrollbar{display:none;}
 .topbar>*{flex-shrink:0;}
 .topbar .tb-sep{display:none;}
+.topbar:not(:has(#search-inp)){flex-wrap:wrap;overflow:visible;}
+.topbar:not(:has(#search-inp))>div[style*="flex: 1"]{display:none;}
+.topbar>.mb-hide,.topbar>.mb-t:not(:only-child),.topbar .chip-ind{display:none;}
+.topbar>.mb-full,.topbar.tg-top>.tg-seg{flex:1 1 100%;}
+.topbar.tg-top>.tg-seg .mode-btn,.topbar>.mb-full .mode-btn{flex:1;padding-left:4px;padding-right:4px;}
+.topbar.tg-top>#tg-ind{order:9;margin-left:auto;}
 .topbar .ghost-btn,.topbar .sel-ctrl,.topbar select,.topbar .inp-date,.topbar .tg-btn{min-height:36px;}
 .topbar .mode-btn,.tg-seg .mode-btn{padding:8px 11px;font-size:13px;}
 .topbar .ghost-btn{padding:4px 12px;font-size:13px;}
-.content,.content.tg-ct{padding:14px 12px 84px;background:#f7f8fa;-webkit-overflow-scrolling:touch;}
+.content,.content.tg-ct{margin-top:var(--mbt,54px);padding:14px 12px calc(140px + env(safe-area-inset-bottom));background:#f7f8fa;overflow:visible;}
 /* iPhone memperbesar layar sendiri kalau kolom isian di bawah 16px */
 input:not([type=checkbox]),textarea,select,.sl-cell,.sal-bi,.pt-ta,.sub-ta,.quick-ta,.add-pt-ta,.add-sub-ta,.tg-sheet textarea,.tg-sheet textarea.tg-n{font-size:16px!important;}
 /* Meeting */
@@ -565,6 +572,7 @@ input:not([type=checkbox]),textarea,select,.sl-cell,.sal-bi,.pt-ta,.sub-ta,.quic
 .fin-ks{gap:4px;}
 .fin-card{padding:13px 12px;margin-bottom:12px;}
 .fin-ch{align-items:flex-start;}
+.fin-chr{max-width:100%;min-width:0;}
 .fin-seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;}
 .fin-seg button{padding:8px 11px;font-size:12.5px;white-space:nowrap;flex-shrink:0;}
 .fin-cmpbtn{padding:8px 12px;}
@@ -769,8 +777,8 @@ function persist(d,skip=false){
   if(!skip){S.undoStack=[...S.undoStack.slice(-MAX_UNDO),S.data];S.redoStack=[];}
   S.data=d;scheduleSave();render();
 }
-function undo(){if(!S.undoStack.length)return;const p=S.undoStack.pop();S.redoStack.push(S.data);S.data=p;scheduleSave();showToast("↩ Undo");render();}
-function redo(){if(!S.redoStack.length)return;const n=S.redoStack.pop();S.undoStack.push(S.data);S.data=n;scheduleSave();showToast("↪ Redo");render();}
+function undo(){if(!S.undoStack.length)return;const p=S.undoStack.pop();S.redoStack.push(S.data);S.data=p;scheduleSave();showToast("↩︎ Undo");render();}
+function redo(){if(!S.redoStack.length)return;const n=S.redoStack.pop();S.undoStack.push(S.data);S.data=n;scheduleSave();showToast("↪︎ Redo");render();}
 function saveMembers(m){S.members=m;scheduleSave();render();}
 function showToast(msg){if(S.toastTimer)clearTimeout(S.toastTimer);S.toast=msg;render();S.toastTimer=setTimeout(()=>{S.toast=null;render();},2000);}
 function getWeeks(){const k=Object.keys(S.data).sort((a,b)=>b.localeCompare(a));if(!k.includes(S.curWeek))k.unshift(S.curWeek);return k;}
@@ -1652,7 +1660,7 @@ function exportSalesExcel(){
 }
 
 function buildSalesTopbar(tb){
-  tb.appendChild(el("span",{style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Offline Sales"));
+  tb.appendChild(el("span",{className:"mb-t",style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Offline Sales"));
   tb.appendChild(el("span",{className:"chip chip-ind"},"Rupiah"));
   tb.appendChild(el("div",{className:"tb-sep"}));
   const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1,S.salesYear]);Object.keys(S.sales.data).forEach(y=>ys.add(Number(y)));
@@ -2001,7 +2009,7 @@ function salActive(){
   return{ms,people:Object.values(people),byPt,byDep};
 }
 function buildSalaryTopbar(tb){
-  tb.appendChild(el("span",{style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Salary"));
+  tb.appendChild(el("span",{className:"mb-t",style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Salary"));
   if(!S.sal.loaded)return;
   tb.appendChild(el("div",{className:"tb-sep"}));
   const tog=el("div",{className:"mode-tog"});
@@ -2015,7 +2023,7 @@ function buildSalaryTopbar(tb){
   const sp=el("div",{});sp.style.flex="1";tb.appendChild(sp);
   tb.appendChild(el("button",{className:"ghost-btn on",onclick:salPickFile},"⬆ Upload Excel"));
   tb.appendChild(el("button",{className:"ghost-btn",onclick:salExport},"⬇ Excel"));
-  tb.appendChild(el("button",{className:"ghost-btn",onclick:pwOpen},"🔑 Ganti kata sandi"));
+  tb.appendChild(el("button",{className:"ghost-btn mb-hide",onclick:pwOpen},"🔑 Ganti kata sandi"));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Kunci menu Salary di perangkat ini",onclick:()=>{setSalPass("");S.sal={...S.sal,months:{},loaded:false,needPass:true,person:null,up:null};render();}},"🔒 Kunci"));
 }
 function salExport(){
@@ -2376,10 +2384,10 @@ function finDefaults(force){
 }
 // ── Topbar
 function buildFinanceTopbar(tb){
-  tb.appendChild(el("span",{style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Finance"));
+  tb.appendChild(el("span",{className:"mb-t",style:{fontSize:"13px",fontWeight:600,color:"#374151"}},"Finance"));
   if(!S.fin.loaded)return;
   tb.appendChild(el("div",{className:"tb-sep"}));
-  const tabs=el("div",{className:"mode-tog"});
+  const tabs=el("div",{className:"mode-tog mb-full"});
   [["pl","Profit Loss"],["ex","Pengeluaran"],["ner","Neraca"]].forEach(([v,l])=>tabs.appendChild(el("button",{className:"mode-btn"+(S.fin.tab===v?" active":""),onclick:()=>{S.fin.tab=v;S.fin.cmp=null;render();}},l)));
   tb.appendChild(tabs);tb.appendChild(el("div",{className:"tb-sep"}));
   const ms=Object.keys(S.fin.months).sort().reverse();
@@ -2398,7 +2406,7 @@ function buildFinanceTopbar(tb){
   const sp=el("div",{});sp.style.flex="1";tb.appendChild(sp);
   tb.appendChild(el("button",{className:"ghost-btn on",title:"Upload Excel Laporan Keuangan",onclick:finPickFile},"⬆ Upload"));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Export semua data Finance tahun "+S.fin.year,onclick:finExport},"⬇ Excel"));
-  tb.appendChild(el("button",{className:"ghost-btn",title:"Ganti kata sandi",onclick:pwOpen},"🔑"));
+  tb.appendChild(el("button",{className:"ghost-btn mb-hide",title:"Ganti kata sandi",onclick:pwOpen},"🔑"));
   tb.appendChild(el("button",{className:"ghost-btn",title:"Kunci Finance & Salary di perangkat ini",onclick:()=>{setSalPass("");S.fin={...S.fin,months:{},loaded:false};S.sal={...S.sal,months:{},loaded:false,needPass:true};render();}},"🔒"));
 }
 function finYearMonths(key){return finMonthsWith(key).filter(m=>m.startsWith(S.fin.year));}
@@ -2994,7 +3002,7 @@ function tgPaste(e,gi,ri,ci){
   });
   tgTouch();tgDraw(gi+"-"+at+"-"+c.cols[ci][0],true);
 }
-function tgScroll(y){const sc=TG.box.closest(".content"),r=sc.getBoundingClientRect();if(y<r.top+40)sc.scrollTop-=14;else if(y>r.bottom-40)sc.scrollTop+=14;}
+function tgScroll(y){if(MB.matches){const t=document.querySelector("#app .topbar").offsetHeight;if(y<t+40)window.scrollBy(0,-14);else if(y>innerHeight-110)window.scrollBy(0,14);return;}const sc=TG.box.closest(".content"),r=sc.getBoundingClientRect();if(y<r.top+40)sc.scrollTop-=14;else if(y>r.bottom-40)sc.scrollTop+=14;}
 function tgMoveG(i,j){const L=tgCur();if(j<0||j>L.length||j===i||j===i+1)return;tgSnap();const x=L.splice(i,1)[0];if(j>i)j--;L.splice(j,0,x);tgTouch();tgDraw(j+"-gh");}
 function tgDragG(h,gi){
   let y0=0,on=false,to=null;const box=TG.box,me=()=>box.querySelector('[data-card="'+gi+'"]'),clr=()=>box.querySelectorAll(".tg-cu,.tg-cd").forEach(e=>e.classList.remove("tg-cu","tg-cd"));
@@ -3078,8 +3086,8 @@ function buildTargetTopbar(tb){
   const tabs=el("div",{className:"tg-seg"});
   Object.keys(TG_DEF).forEach(k=>tabs.appendChild(el("button",{className:"mode-btn"+(TG.tab===k?" active":""),onclick:()=>{TG.tab=k;TG.typing=null;render();}},TG_DEF[k].name)));
   tb.append(tabs,el("div",{style:{flex:"1"}}),el("span",{id:"tg-ind",style:{fontSize:"11px",color:"#10b981",fontWeight:500,whiteSpace:"nowrap"}}));
-  tb.appendChild(el("button",{className:"tg-btn",title:"Cmd+Z",onclick:()=>tgUndo(false)},"↩ Undo"));
-  tb.appendChild(el("button",{className:"tg-btn",title:"Cmd+Shift+Z",onclick:()=>tgUndo(true)},"↪ Redo"));
+  tb.appendChild(el("button",{className:"tg-btn",title:"Cmd+Z",onclick:()=>tgUndo(false)},"↩︎ Undo"));
+  tb.appendChild(el("button",{className:"tg-btn",title:"Cmd+Shift+Z",onclick:()=>tgUndo(true)},"↪︎ Redo"));
   tb.appendChild(el("button",{className:"tg-btn",title:"Export semua isi Personal ke Excel",onclick:tgExport},"⬇ Excel"));
   tb.appendChild(el("button",{className:"tg-btn",title:"Kunci Personal, Finance & Salary di perangkat ini",onclick:async()=>{
     if(S.tg.dirty){await tgSave();if(S.tg.dirty){alert("Masih ada perubahan yang belum tersimpan. Coba lagi sebentar.");return;}}
@@ -3175,13 +3183,16 @@ function tgDraw(focus,end){
 
 // HP: posisi geser dijaga supaya layar tidak loncat ke atas tiap kali digambar ulang
 const MB=matchMedia("(max-width:800px)");
-const MB_SEL=[".topbar",".content",".mem-chips",".sl-tabs"];
+const MB_SEL=[".topbar",".mem-chips",".sl-tabs"];
 function mbPos(){return[S.view,S.activeMember,S.cardSection[S.activeMember],TG.tab,S.fin.tab,S.sal.person&&1].join("|");}
-function mbSave(){if(!MB.matches)return;S._mb={v:S._mbKey,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?[e.scrollLeft,e.scrollTop]:null;})};}
+function mbSave(){if(!MB.matches)return;S._mb={v:S._mbKey,y:window.scrollY,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?e.scrollLeft:0;})};}
+function mbTop(){const t=document.querySelector("#app .topbar");if(MB.matches&&t)document.documentElement.style.setProperty("--mbt",t.offsetHeight+"px");}
+window.addEventListener("resize",mbTop);
 function mbRestore(){
-  const k=mbPos(),o=S._mb;S._mbKey=k;if(!MB.matches||!o||!o.v)return;
+  const k=mbPos(),o=S._mb;S._mbKey=k;if(!MB.matches)return;mbTop();if(!o||!o.v)return;
   const same=o.v===k,sv=o.v.split("|")[0]===S.view;
-  MB_SEL.forEach((q,i)=>{const e=document.querySelector("#app "+q);if(!e||!o.p[i]||!sv)return;e.scrollLeft=o.p[i][0];if(same)e.scrollTop=o.p[i][1];});
+  MB_SEL.forEach((q,i)=>{const e=document.querySelector("#app "+q);if(e&&sv)e.scrollLeft=o.p[i];});
+  window.scrollTo(0,same?o.y:0);
 }
 function render(){
   mbSave();
@@ -3327,11 +3338,11 @@ function render(){
     const rside=el("div",{style:{marginLeft:"auto",display:"flex",alignItems:"center",gap:"5px"}});
     const undoB=el("button",{onclick:undo,title:"Ctrl+Z"});
     undoB.style.cssText=`background:${S.undoStack.length?"#fff7ed":"none"};border:1px solid ${S.undoStack.length?"#fed7aa":"#f0f0f0"};color:${S.undoStack.length?"#ea580c":"#9ca3af"};border-radius:6px;padding:4px 9px;font-size:12px;display:flex;align-items:center;gap:3px;`;
-    undoB.appendChild(document.createTextNode("↩ Undo"));
+    undoB.appendChild(document.createTextNode("↩︎ Undo"));
     if(S.undoStack.length)undoB.appendChild(el("span",{style:{fontSize:"9px",background:"#fed7aa",color:"#ea580c",borderRadius:"8px",padding:"1px 4px",fontWeight:700}},String(S.undoStack.length)));
     const redoB=el("button",{onclick:redo,title:"Ctrl+Y"});
     redoB.style.cssText=`background:${S.redoStack.length?"#f0fdf4":"none"};border:1px solid ${S.redoStack.length?"#86efac":"#f0f0f0"};color:${S.redoStack.length?"#16a34a":"#9ca3af"};border-radius:6px;padding:4px 9px;font-size:12px;display:flex;align-items:center;gap:3px;`;
-    redoB.appendChild(document.createTextNode("↪ Redo"));
+    redoB.appendChild(document.createTextNode("↪︎ Redo"));
     if(S.redoStack.length)redoB.appendChild(el("span",{style:{fontSize:"9px",background:"#86efac",color:"#16a34a",borderRadius:"8px",padding:"1px 4px",fontWeight:700}},String(S.redoStack.length)));
     const csvB=el("button",{onclick:exportExcel});
     csvB.style.cssText="background:none;border:1px solid #f0f0f0;color:#9ca3af;border-radius:6px;padding:4px 9px;font-size:12px;";
