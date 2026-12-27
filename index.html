@@ -485,6 +485,7 @@ textarea{resize:none;}
 .ln-f textarea{field-sizing:content;min-height:180px;padding:10px 12px;line-height:1.65;resize:none;}
 .ln-b{display:flex;justify-content:space-between;margin-top:10px;}
 .ln-b .del:hover{border-color:#dc2626;color:#dc2626;}
+.ln-imp{background:#fff;border:1px solid #c7d2fe;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:#111;}
 .ln-0{padding:36px 16px;text-align:center;color:#667085;font-size:13.5px;}
 .tg-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;}
 .tg-bar h1,.tg-bar select{font-size:22px;font-weight:650;letter-spacing:-.3px;color:#1c2333;line-height:30px;}
@@ -3307,6 +3308,43 @@ function lnDel(tab,r){
   lnSnap();S.ln.data[tab]=S.ln.data[tab].filter(x=>x!==r);LN.open=null;lnTouch();lnList();
 }
 
+// Import dari Excel "Personal Target" (sheet Trips, Books, Course, Lessons). Catatan dengan tanggal & judul yang sama dilewati.
+const LN_XL={trips:["Trips",{d:"C",e:"D",t:"F",c:"G"}],books:["Books",{d:"C",t:"D",w:"E",p:"F",c:"G"}],course:["Course",{d:"C",e:"D",t:"F",w:"G",c:"H"}],lessons:["Lessons",{d:"C",t:"D",c:"E"}]};
+function lnParse(wb){
+  const out={};
+  Object.entries(LN_XL).forEach(([k,[sh,cols]])=>{
+    const ws=wb.Sheets[sh],L=out[k]=[];if(!ws||!ws["!ref"])return;
+    const end=XLSX.utils.decode_range(ws["!ref"]).e.r+1;
+    for(let r=3;r<=end;r++){
+      const o={};
+      Object.entries(cols).forEach(([f,c])=>{const x=ws[c+r];let v=x&&x.v!=null?x.v:"";
+        if((f==="d"||f==="e")&&typeof v==="number"&&v>3000)v=new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+        o[f]=String(v).replace(/\r\n?/g,"\n").trim();});
+      if(!Object.values(o).some(Boolean))continue;
+      if(!o.t&&!o.d&&L.length){L[L.length-1].c+="\n\n"+o.c;continue;} // lanjutan isi dari baris gabungan di atasnya
+      if(o.w==="-")o.w="";
+      ["e","w","p"].forEach(f=>{if(!o[f])delete o[f];});
+      L.push({id:lnId(),...o});
+    }
+  });
+  return out;
+}
+function lnImport(){ // panel di halaman: pilih file, lihat jumlahnya, lalu Masukkan
+  const old=LN.box.querySelector(".ln-imp");if(old){old.remove();return;}
+  const msg=el("div",{className:"ln-im","aria-live":"polite"},"Pilih file Excel yang berisi sheet Trips, Books, Course, dan Lessons."),fi=el("input",{type:"file",accept:".xlsx","aria-label":"File Excel untuk Learning"}),act=el("div",{style:{display:"flex",gap:"8px"}});
+  const pn=el("div",{className:"ln-imp"},[msg,fi,act]),close=el("button",{className:"tg-btn",onclick:()=>pn.remove()},"Batal");act.appendChild(close);
+  fi.onchange=()=>{
+    const f=fi.files[0];act.innerHTML="";act.appendChild(close);if(!f)return;msg.textContent="Membaca file...";
+    ensureXlsx(async()=>{try{
+      const P=lnParse(XLSX.read(await f.arrayBuffer(),{type:"array"})),key=r=>(r.d||"")+"|"+r.t,fresh=()=>{const add={};let n=0,skip=0;Object.keys(LN_DEF).forEach(k=>{const has=new Set(S.ln.data[k].map(key));add[k]=P[k].filter(r=>!has.has(key(r))||(skip++,false));n+=add[k].length;});return{add,n,skip};};
+      const x=fresh();
+      if(!x.n){msg.textContent=x.skip?"Semua catatan di file ini sudah ada di Learning.":"Tidak ada sheet Trips, Books, Course, atau Lessons yang berisi data.";return;}
+      msg.textContent=x.n+" catatan siap dimasukkan: "+Object.keys(LN_DEF).map(k=>LN_DEF[k].name+" "+x.add[k].length).join(", ")+"."+(x.skip?" "+x.skip+" sudah ada, dilewati.":"");
+      act.insertBefore(el("button",{className:"tg-btn pri",onclick:()=>{const y=fresh();lnSnap();Object.keys(LN_DEF).forEach(k=>{S.ln.data[k]=S.ln.data[k].concat(y.add[k]);});LN.open=null;LN.q="";lnTouch();lnDraw();}},"Masukkan "+x.n+" catatan"),close);
+    }catch(e){msg.textContent="Gagal membaca Excel: "+e.message;}});
+  };
+  LN.box.querySelector(".tg-bar").after(pn);
+}
 // ── Tampilan
 function buildLearnTopbar(tb){
   tb.classList.add("tg-top");if(!S.ln.loaded||!salPass())return;
@@ -3336,7 +3374,7 @@ function lnDraw(focus){
   const box=LN.box;box.innerHTML="";
   const s=el("input",{type:"search",className:"ln-s",placeholder:"🔍 Cari di Trips, Books, Course, Lessons","aria-label":"Cari di semua catatan"});s.value=LN.q;
   s.oninput=()=>{LN.q=s.value;LN.open=null;lnList();};
-  box.append(el("div",{className:"tg-bar"},[s,el("div",{style:{flex:"1"}}),el("button",{className:"tg-btn pri",onclick:lnAdd},"+ "+LN_DEF[LN.tab].add)]),el("div",{id:"ln-list"}));
+  box.append(el("div",{className:"tg-bar"},[s,el("div",{style:{flex:"1"}}),el("button",{className:"tg-btn",onclick:lnImport},"⬆ Import Excel"),el("button",{className:"tg-btn pri",onclick:lnAdd},"+ "+LN_DEF[LN.tab].add)]),el("div",{id:"ln-list"}));
   lnList(focus);
 }
 function lnHl(e,t,cut){ // tandai kata yang dicari; cut = potong isi panjang di sekitar kata itu
