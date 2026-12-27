@@ -3522,7 +3522,7 @@ function render(){
 
   const MEET_VIEWS=["meeting","history","dashboard","settings"];
   sb.appendChild(el("div",{className:"sb-lbl",style:{padding:"12px 16px 4px"}},"MENU"));
-  [["finance","💰","Finance"],["salary","💵","Salary"],["sales","🏬","Offline"],["meeting","📋","Meeting"],["target","🎯","Personal"],["learn","📚","Learning"]].forEach(([v,icon,lbl])=>{
+  [["target","🎯","Personal"],["learn","📚","Learning"],["meeting","📋","Meeting"],["finance","💰","Finance"],["salary","💵","Salary"],["sales","🏬","Offline"]].forEach(([v,icon,lbl])=>{
     const act=v==="meeting"?MEET_VIEWS.includes(S.view):S.view===v;
     const b=el("button",{className:"sb-nav-btn"+(act?" active":""),onclick:()=>{S.view=v;if(v==="target"){TG.per={};TG.tab="m";TG.typing=null;}render();}});
     b.append(el("span",{className:"sb-icon"},icon),el("span",{},lbl));sb.appendChild(b);
