@@ -3319,9 +3319,13 @@ function lnParse(wb){
       const o={};
       Object.entries(cols).forEach(([f,c])=>{const x=ws[c+r];let v=x&&x.v!=null?x.v:"";
         if((f==="d"||f==="e")&&typeof v==="number"&&v>3000)v=new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
-        o[f]=String(v).replace(/\r\n?/g,"\n").trim();});
+        o[f]=String(v).replace(/\r\n?|\x0b/g,"\n").trim();
+        if(f==="d"||f==="e"){const m=/^(\d{1,2})\/(\d{1,2})\/+(\d{4})$/.exec(o[f]);if(m)o[f]=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");}}); // tanggal yang diketik sebagai teks: hari/bulan/tahun
       if(!Object.values(o).some(Boolean))continue;
-      if(!o.t&&!o.d&&L.length){L[L.length-1].c+="\n\n"+o.c;continue;} // lanjutan isi dari baris gabungan di atasnya
+      if(!o.t&&!o.d){ // sel judul digabung ke baris atas = lanjutan isi; selain itu baris lepas tanpa judul, dilewati
+        const tc=XLSX.utils.decode_col(cols.t);
+        if(L.length&&(ws["!merges"]||[]).some(m=>m.s.c<=tc&&m.e.c>=tc&&m.s.r<r-1&&m.e.r>=r-1))L[L.length-1].c+="\n\n"+o.c;else out.loose=(out.loose||0)+1;
+        continue;}
       if(o.w==="-")o.w="";
       ["e","w","p"].forEach(f=>{if(!o[f])delete o[f];});
       L.push({id:lnId(),...o});
@@ -3339,7 +3343,7 @@ function lnImport(){ // panel di halaman: pilih file, lihat jumlahnya, lalu Masu
       const P=lnParse(XLSX.read(await f.arrayBuffer(),{type:"array"})),key=r=>(r.d||"")+"|"+r.t,fresh=()=>{const add={};let n=0,skip=0;Object.keys(LN_DEF).forEach(k=>{const has=new Set(S.ln.data[k].map(key));add[k]=P[k].filter(r=>!has.has(key(r))||(skip++,false));n+=add[k].length;});return{add,n,skip};};
       const x=fresh();
       if(!x.n){msg.textContent=x.skip?"Semua catatan di file ini sudah ada di Learning.":"Tidak ada sheet Trips, Books, Course, atau Lessons yang berisi data.";return;}
-      msg.textContent=x.n+" catatan siap dimasukkan: "+Object.keys(LN_DEF).map(k=>LN_DEF[k].name+" "+x.add[k].length).join(", ")+"."+(x.skip?" "+x.skip+" sudah ada, dilewati.":"");
+      msg.textContent=x.n+" catatan siap dimasukkan: "+Object.keys(LN_DEF).map(k=>LN_DEF[k].name+" "+x.add[k].length).join(", ")+"."+(x.skip?" "+x.skip+" sudah ada, dilewati.":"")+(P.loose?" "+P.loose+" baris tanpa tanggal dan judul tidak dimasukkan.":"");
       act.insertBefore(el("button",{className:"tg-btn pri",onclick:()=>{const y=fresh();lnSnap();Object.keys(LN_DEF).forEach(k=>{S.ln.data[k]=S.ln.data[k].concat(y.add[k]);});LN.open=null;LN.q="";lnTouch();lnDraw();}},"Masukkan "+x.n+" catatan"),close);
     }catch(e){msg.textContent="Gagal membaca Excel: "+e.message;}});
   };
