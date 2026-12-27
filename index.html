@@ -3226,16 +3226,21 @@ function tgDraw(focus,end){
   if(focus){const a=sh.querySelector('[data-k="'+focus+'"]');if(a){a.focus();if(a.setSelectionRange){const p=end?a.value.length:0;a.setSelectionRange(p,p);}}}
 }
 
-// HP: posisi geser dijaga supaya layar tidak loncat ke atas tiap kali digambar ulang
+// HP & komputer: posisi geser dijaga supaya layar tidak loncat ke atas tiap kali digambar ulang
 const MB=matchMedia("(max-width:800px)");
 const MB_SEL=[".topbar",".mem-chips",".sl-tabs"];
-function mbPos(){return[S.view,S.activeMember,S.cardSection[S.activeMember],TG.tab,S.fin.tab,S.sal.person&&1].join("|");}
-function mbSave(){if(!MB.matches)return;S._mb={v:S._mbKey,y:window.scrollY,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?e.scrollLeft:0;})};}
+function mbPos(){return[S.view,S.activeMember,S.cardSection[S.activeMember],TG.tab,LN.tab,S.fin.tab,S.sal.person&&1].join("|");}
+function mbSave(){const c=document.querySelector("#app .content");S._mb={v:S._mbKey,y:MB.matches?window.scrollY:c?c.scrollTop:0,p:MB_SEL.map(q=>{const e=document.querySelector("#app "+q);return e?e.scrollLeft:0;})};}
 function mbTop(){const t=document.querySelector("#app .topbar");if(MB.matches&&t)document.documentElement.style.setProperty("--mbt",t.offsetHeight+"px");}
 window.addEventListener("resize",mbTop);
 function mbRestore(){
-  const k=mbPos(),o=S._mb;S._mbKey=k;if(!MB.matches)return;mbTop();if(!o||!o.v)return;
-  const same=o.v===k,sv=o.v.split("|")[0]===S.view;
+  const k=mbPos(),o=S._mb;S._mbKey=k;const same=!!o&&o.v===k;
+  if(!MB.matches){ // komputer: yang bergeser adalah .content; diulang setelah tinggi kolom teks dihitung
+    const c=document.querySelector("#app .content");if(!c||!same||!o.y)return;
+    c.scrollTop=o.y;if(c.scrollTop<o.y-1)setTimeout(()=>{if(c.isConnected)c.scrollTop=o.y;},0);return;
+  }
+  mbTop();if(!o||!o.v)return;
+  const sv=o.v.split("|")[0]===S.view;
   MB_SEL.forEach((q,i)=>{const e=document.querySelector("#app "+q);if(e&&sv)e.scrollLeft=o.p[i];});
   window.scrollTo(0,same?o.y:0);
 }
